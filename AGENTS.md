@@ -28,3 +28,8 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## Project architecture
+- Use TanStack Start with the root dashboard route and reusable trading UI under `src/components/trading`; this keeps market presentation separate from routing.
+- Keep sample market fixtures deterministic and client-safe in `src/lib/markets.ts`; server-side randomness would break deployment and hydration.
+- Practice trading uses private Cloud tables accessible only through server functions; a server-generated, hashed guest cookie identifies the account and a transactional SQL function serializes balance and holdings updates.
