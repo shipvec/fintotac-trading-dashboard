@@ -27,3 +27,6 @@
 - [x] Expand admin with paged members, transactions, contact messages and audited balance adjustments; validation tests and ordinary-member browser access checks pass.
 - [x] Assign and verify admin access for fintotexsup@gmail.com after sign-up.
 - [ ] Browser-check the admin-only lists and an adjustment using an authorized admin session and approved test data; neither is available in this session.
+
+- [x] Fix Admin page failing to load for the admin account (records lookup could not read member emails); members, transactions and messages lists browser-checked as the admin.
+- [ ] Not browser-tested: saving a balance adjustment, and approving a P2P payment or withdrawal, as the admin.

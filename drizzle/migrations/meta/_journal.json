@@ -43,6 +43,13 @@
       "when": 1798238612342,
       "tag": "0005_admin_records_and_balance_adjustments",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1798240370399,
+      "tag": "0006_admin_records_read_member_emails",
+      "breakpoints": true
     }
   ]
 }
