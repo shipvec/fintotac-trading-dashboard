@@ -1,12 +1,12 @@
 # Fintotac
-- [ ] Replace sample prices across Home, dashboard, watchlist and practice trading with current exchange quotes.
-- [ ] Replace generated candles and fabricated metrics; show data source, freshness and failures.
-- [ ] Test pricing safeguards and verify the running website.
+- [x] Replace sample prices across Home, dashboard, watchlist and practice trading with current exchange quotes.
+- [x] Replace generated candles and fabricated metrics; show data source, freshness and failures.
+- [x] Test pricing safeguards and verify Home automatic price refresh in the running website.
+- [x] Expand Home with beginner education, trading approaches, risk guidance and FAQs.
+- [x] Add current market news from an attributed public feed.
+- [x] Add interactive position-sizing and risk/reward tools.
+- [x] Turn off sign-up email confirmation and update sign-up messaging; verify live Auth settings.
+- [x] Identify the account still blocked: created before auto-confirm was enabled; add clear sign-up recovery link.
 - [ ] Stock quotes wait on a separate market-data connection (key request declined); show unavailable meanwhile.
-
-- [ ] Expand Home with beginner education, trading approaches, risk guidance and FAQs.
-
-- [ ] Add current market news from an attributed public feed.
-- [ ] Add interactive position-sizing and risk/reward tools.
-
-- [ ] Turn off sign-up email confirmation and update sign-up messaging.
+- [ ] Verify signed-in dashboard and practice orders in browser: temporary test-member approval was interrupted. Unit tests cover quote safeguards.
+- [ ] Earlier unconfirmed account: user must use original confirmation link or try sign-up again with the same email; no credential or confirmation bypass.

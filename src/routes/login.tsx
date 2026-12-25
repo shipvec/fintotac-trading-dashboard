@@ -13,12 +13,13 @@ function LoginPage() {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
+  const [needsConfirmation, setNeedsConfirmation] = useState(false);
   const [busy, setBusy] = useState(false);
   const submit = async (e: React.FormEvent) => {
-    e.preventDefault(); setError(''); setBusy(true);
+    e.preventDefault(); setError(''); setNeedsConfirmation(false); setBusy(true);
     const { error: failure } = await supabase.auth.signInWithPassword({ email, password });
     setBusy(false);
-    if (failure) setError(failure.message.toLowerCase().includes('confirm') ? 'Please confirm your email first. Check your inbox for the link.' : 'Wrong email or password.');
+    if (failure) { const unconfirmed = failure.code === 'email_not_confirmed'; setNeedsConfirmation(unconfirmed); setError(unconfirmed ? 'This account was created before email confirmation was turned off. Use your original confirmation link, or try signing up again with the same email.' : 'Wrong email or password.'); }
   };
   return <SiteShell><AuthCard title="Welcome back" subtitle="Log in to open your dashboard." footer={<>New to Fintotac? <Link to="/signup">Create an account</Link></>}>
     <SocialButtons/>
@@ -27,7 +28,7 @@ function LoginPage() {
       <input id="login-email" type="email" autoComplete="email" required value={email} onChange={e => setEmail(e.target.value)}/>
       <div className="label-row"><label htmlFor="login-password">Password</label><Link to="/forgot-password">Forgot password?</Link></div>
       <input id="login-password" type="password" autoComplete="current-password" required value={password} onChange={e => setPassword(e.target.value)}/>
-      {error && <p className="form-error" role="alert">{error}</p>}
+      {error && <p className="form-error" role="alert">{error}</p>}{needsConfirmation && <Link to="/signup" className="education-link">Return to sign up</Link>}
       <button className="site-button wide" disabled={busy}>{busy ? 'Logging in…' : 'Log in'}</button>
     </form>
   </AuthCard></SiteShell>;

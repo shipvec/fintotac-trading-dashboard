@@ -10,8 +10,10 @@ export const markets: Market[] = [
   { symbol: 'EUR', name: 'Euro / US Dollar', color: 'ethereum', glyph: '€', category: 'Forex' },
   { symbol: 'GBP', name: 'Pound / US Dollar', color: 'bitcoin', glyph: '£', category: 'Forex' },
 ].map(m => ({ ...m, price: 0, change: 0, cap: '—', volume: '—', high: 0, low: 0, updatedAt: null, source: m.category === 'Stocks' ? 'Stock data not connected' : 'Kraken', available: false }));
-export function formatPrice(value: number) { return Number.isFinite(value) && value > 0 ? value.toLocaleString('en-US', { minimumFractionDigits: value < 2 ? 4 : 2, maximumFractionDigits: value < 2 ? 4 : 2 }) : '—'; }
+export function formatPrice(value: number) { if (value === 0) return '0.00'; return Number.isFinite(value) && value > 0 ? value.toLocaleString('en-US', { minimumFractionDigits: value < 2 ? 4 : 2, maximumFractionDigits: value < 2 ? 4 : 2 }) : '—'; }
 export type Candle = { time: number; open: number; high: number; low: number; close: number; volume: number };
 export const exchangePairs: Record<string, string> = { BTC: 'XBTUSD', ETH: 'ETHUSD', SOL: 'SOLUSD', BNB: 'BNBUSD', EUR: 'EURUSD', GBP: 'GBPUSD' };
 export const exchangeKeys: Record<string, string> = { BTC: 'XXBTZUSD', ETH: 'XETHZUSD', SOL: 'SOLUSD', BNB: 'BNBUSD', EUR: 'ZEURZUSD', GBP: 'ZGBPZUSD' };
 export function quoteIsFresh(m: Market, now = Date.now()) { return m.available && m.price > 0 && Number.isFinite(m.price) && m.updatedAt !== null && now - Date.parse(m.updatedAt) <= 45000 && now >= Date.parse(m.updatedAt); }
+
+export function formatQuote(value: number) { return value > 0 ? formatPrice(value) : '—'; }

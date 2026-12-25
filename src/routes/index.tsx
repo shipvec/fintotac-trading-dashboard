@@ -6,7 +6,7 @@ import { marketNewsQuery } from '@/lib/market-news';
 import { TradingEducation } from '@/components/site/trading-education';
 import { SiteShell } from '@/components/site/site-shell';
 import { MarketChart } from '@/components/trading/market-chart';
-import { formatPrice } from '@/lib/markets';
+import { formatPrice, formatQuote } from '@/lib/markets';
 import { marketQuotesQuery, marketCandlesQuery } from '@/lib/market-data';
 import { useMarketFeed, MarketFeedStatus } from '@/components/trading/market-feed-status';
 import { useAuthUser } from '@/hooks/use-auth';
@@ -34,7 +34,7 @@ function HomePage() {
         <div className="home-hero-note"><ShieldCheck size={15}/>{'\n'}</div>
       </div>
       <div className="panel home-hero-chart" aria-label="Bitcoin exchange chart">
-        <div className="home-chart-head"><div><b>{bitcoin.name}</b><span>{bitcoin.symbol}/USD</span></div><div><strong>${formatPrice(bitcoin.price)}</strong><span className="preview-badge">{bitcoin.available ? 'KRAKEN · USD' : 'PRICE UNAVAILABLE'}</span></div></div>
+        <div className="home-chart-head"><div><b>{bitcoin.name}</b><span>{bitcoin.symbol}/USD</span></div><div><strong>${formatQuote(bitcoin.price)}</strong><span className="preview-badge">{bitcoin.available ? 'KRAKEN · USD' : 'PRICE UNAVAILABLE'}</span></div></div>
         <MarketFeedStatus/>
         <MarketChart market={bitcoin} period="1H" style="candles"/>
       </div>
@@ -48,7 +48,7 @@ function HomePage() {
       </div>
     </section>
     <section className="site-section"><h2 className="section-title">Markets you can explore</h2><p className="section-lead">Crypto and forex exchange quotes refreshed every 15 seconds. Stock prices are unavailable until a stock-data provider is connected.</p>
-      <div className="market-strip">{markets.map((m) => <div key={m.symbol} className="site-card market-tile"><div><span className={`coin small ${m.color}`}>{m.glyph}</span><div><b>{m.symbol}</b><span>{m.name}</span></div></div><div><b>${formatPrice(m.price)}</b><span className={`change ${m.change >= 0 ? 'positive' : 'negative'}`}>{m.change >= 0 ? <ArrowUpRight size={13}/> : <ArrowDownRight size={13}/>}{m.available ? `${Math.abs(m.change).toFixed(2)}% today (UTC)` : 'Unavailable'}</span></div></div>)}</div>
+      <div className="market-strip">{markets.map((m) => <div key={m.symbol} className="site-card market-tile"><div><span className={`coin small ${m.color}`}>{m.glyph}</span><div><b>{m.symbol}</b><span>{m.name}</span></div></div><div><b>${formatQuote(m.price)}</b><span className={`change ${m.change >= 0 ? 'positive' : 'negative'}`}>{m.change >= 0 ? <ArrowUpRight size={13}/> : <ArrowDownRight size={13}/>}{m.available ? `${Math.abs(m.change).toFixed(2)}% today (UTC)` : 'Unavailable'}</span></div></div>)}</div>
     </section>
     <section className="site-section"><h2 className="section-title">Start in three steps</h2>
       <ol className="steps"><li className="site-card"><span>1</span><h3>Create your account</h3><p>Sign up with your name and email, or continue with Google.</p></li><li className="site-card"><span>2</span><h3>Pick a market</h3><p>Open a chart and get a feel for how the price moves.</p></li><li className="site-card"><span>3</span><h3>Place a practice order</h3><p>Buy or sell with virtual cash and track your portfolio.</p></li></ol>
