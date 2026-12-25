@@ -2,7 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { useMutation, useQueryClient, useSuspenseQuery, queryOptions } from '@tanstack/react-query';
 import { useServerFn } from '@tanstack/react-start';
 import { EmbeddedCheckoutProvider, EmbeddedCheckout } from '@stripe/react-stripe-js';
-import { Landmark, ArrowDownToLine, ArrowUpFromLine, Bell, Users, ReceiptText, ArrowUpRight, CreditCard, Clock, Wallet } from 'lucide-react';
+import { Landmark, ArrowDownToLine, ArrowUpFromLine, Bell, Users, ReceiptText, ArrowUpRight, CreditCard, Clock, Wallet, Copy, Check } from 'lucide-react';
 import { Dialog, DialogContent, DialogTitle, DialogDescription } from '@/components/ui/dialog';
 import { getP2pVendors, startPracticeAccount } from '@/lib/practice.functions';
 import { createFundingCheckout, submitP2pFunding, submitWithdrawal } from '@/lib/funding.functions';
@@ -42,6 +42,28 @@ function CardCheckout({ amount, onError }: { amount: number; onError: (message: 
     }
   }, [amount, checkout, onError]);
   return <div className="card-checkout"><EmbeddedCheckoutProvider stripe={getStripe()} options={{ fetchClientSecret }}><EmbeddedCheckout/></EmbeddedCheckoutProvider></div>;
+}
+
+function WalletAddress({ coin, address }: { coin: 'BTC' | 'ETH' | 'USDT'; address: string }) {
+  const [copied, setCopied] = useState(false);
+  const [copyError, setCopyError] = useState(false);
+  const copy = async () => {
+    setCopied(false); setCopyError(false);
+    try {
+      await navigator.clipboard.writeText(address);
+      setCopied(true);
+    } catch {
+      setCopyError(true);
+    }
+  };
+  return <>
+    <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3">
+      <code className="block min-w-0 break-all select-all text-foreground" data-testid={`${coin.toLowerCase()}-setup-address`}>{address}</code>
+      <button type="button" className="account-secondary shrink-0" aria-label={`Copy ${coin} address`} onClick={() => void copy()}>{copied ? <Check size={13}/> : <Copy size={13}/>} {copied ? 'Copied' : 'Copy'}</button>
+    </div>
+    <span className="sr-only" aria-live="polite">{copied ? `${coin} address copied.` : ''}</span>
+    {copyError && <p role="alert">Couldn’t copy automatically. Select the address and copy it manually.</p>}
+  </>;
 }
 
 type Sheet = 'fund' | 'withdraw' | null;
@@ -107,9 +129,9 @@ export function AccountPanel({ onOpenNotifications, justFunded = false }: { onOp
           {sheet === 'fund' && method === 'wallet' && <div className="account-empty" role="status">
             <h3>Crypto wallet · Awaiting setup</h3><p>Planned currencies: USDT (Tether), ETH (Ethereum) and BTC (Bitcoin).</p>
             <p><strong>Do not send funds yet.</strong> Deposit confirmation is not configured. Deposits are not available, and no funds will be credited through this option.</p>
-            <div className="my-3 rounded-md border border-border p-3"><p><strong>BTC · Bitcoin network</strong></p><p>Receiving address supplied for setup:</p><code className="block break-all text-foreground" data-testid="btc-setup-address">bc1qfkcmcwc56eknnldwr3r5hl5hhxngrel6myp4nm</code></div>
-            <div className="my-3 rounded-md border border-border p-3"><p><strong>ETH · Network awaiting confirmation</strong></p><p>Receiving address supplied for setup:</p><code className="block break-all text-foreground" data-testid="eth-setup-address">0x89F535E4c48482B557DCB9f9B3e19eFA5a71BeE8</code></div>
-            <div className="my-3 rounded-md border border-border p-3"><p><strong>USDT · Ethereum (ERC20)</strong></p><p>Receiving address supplied for setup:</p><code className="block break-all text-foreground" data-testid="usdt-setup-address">0x89F535E4c48482B557DCB9f9B3e19eFA5a71BeE8</code></div>
+            <div className="my-3 rounded-md border border-border p-3"><p><strong>BTC · Bitcoin network</strong></p><p>Receiving address supplied for setup:</p><WalletAddress coin="BTC" address="bc1qfkcmcwc56eknnldwr3r5hl5hhxngrel6myp4nm"/></div>
+            <div className="my-3 rounded-md border border-border p-3"><p><strong>ETH · Network awaiting confirmation</strong></p><p>Receiving address supplied for setup:</p><WalletAddress coin="ETH" address="0x89F535E4c48482B557DCB9f9B3e19eFA5a71BeE8"/></div>
+            <div className="my-3 rounded-md border border-border p-3"><p><strong>USDT · Ethereum (ERC20)</strong></p><p>Receiving address supplied for setup:</p><WalletAddress coin="USDT" address="0x89F535E4c48482B557DCB9f9B3e19eFA5a71BeE8"/></div>
             <p>Use Card or P2P vendor meanwhile. Never share your private key or recovery phrase.</p>
           </div>}
           {sheet === 'fund' && method === 'p2p' && (vendors.length === 0 ? <p className="account-empty">No P2P vendors are listed yet, so this option is not available. You can fund by card.</p> : <><label htmlFor="transfer-vendor">Vendor</label><select id="transfer-vendor" value={vendorId} onChange={e => { setVendorId(e.target.value); setError(''); }}>{vendors.map(v => <option key={v.id} value={v.id}>{v.name} · {v.paymentMethods}</option>)}</select>{vendor && <p className="transfer-hint">Pay {vendor.name} directly ({vendor.contact}), then enter the amount and the reference of your payment. Your balance changes once the payment is confirmed.</p>}</>)}

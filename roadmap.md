@@ -1,4 +1,5 @@
 # Fintotac
+- [x] Add and browser-check BTC, ETH and USDT address copy buttons, mobile display and clipboard failure guidance without changing funding availability.
 - [x] Add Crypto wallet to Fund account with a clear awaiting-setup state; no deposits or balance changes until configured.
 - [x] Validate the owner's BTC receiving address and show it as inactive setup information, not deposit instructions.
 - [x] Validate and show the owner's ETH and USDT address as inactive setup information.
