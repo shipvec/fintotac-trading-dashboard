@@ -12,4 +12,7 @@
 - [ ] Fund/withdraw and orders through the dashboard screens are not browser-tested: the temporary test member was declined. Rules are covered by unit tests and a database self-check.
 - [ ] P2P vendor list is empty until the owner provides vendors to add.
 - [ ] Earlier unconfirmed account: user must use original confirmation link or try sign-up again with the same email; no credential or confirmation bypass.
-- [ ] Real-money funding and withdrawals: waiting on the owner's answers (how members pay in, whether trades use real money). Then: payment setup, withdrawal requests the owner approves, reset simulated balances to $0.
+- [ ] Real-money funding: owner chose BOTH card (Stripe) and P2P vendor. Set up Stripe; card top-ups credit the balance automatically.
+- [ ] P2P funding: member reports a payment to a vendor; owner confirms it before the balance changes.
+- [ ] Withdrawals: member sends a request; owner approves and pays out manually. Needs an owner-only review page and an owner account.
+- [ ] Waiting on owner: whether trades use the real balance (decides one real balance vs separate practice balance) before resetting simulated balances to $0.
