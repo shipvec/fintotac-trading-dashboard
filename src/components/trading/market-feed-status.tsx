@@ -6,7 +6,7 @@ export function useMarketFeed() {
   const { data, isError } = useSuspenseQuery(marketQuotesQuery);
   const [now, setNow] = useState(0);
   useEffect(() => { setNow(Date.now()); const timer = setInterval(() => setNow(Date.now()), 1000); return () => clearInterval(timer); }, []);
-  const quotes = data.markets.map(m => ({ ...m, available: !isError && quoteIsFresh(m, now || Date.parse(m.updatedAt ?? '')) }));
+  const quotes = data.markets.map(m => { const available = !isError && quoteIsFresh(m, now || Date.parse(m.updatedAt ?? '')); return { ...m, available, price: available ? m.price : 0, high: available ? m.high : 0, low: available ? m.low : 0, volume: available ? m.volume : '—' }; });
   return { markets: quotes, error: data.error, stale: isError || quotes.every(m => !m.available) };
 }
 export function MarketFeedStatus() {

@@ -1,5 +1,9 @@
 import { createFileRoute, Link } from '@tanstack/react-router';
 import { ArrowRight, CandlestickChart, ShieldCheck, Star, Wallet, BookOpen, ArrowUpRight, ArrowDownRight } from 'lucide-react';
+import { TradingTools } from '@/components/site/trading-tools';
+import { MarketNews } from '@/components/site/market-news';
+import { marketNewsQuery } from '@/lib/market-news';
+import { TradingEducation } from '@/components/site/trading-education';
 import { SiteShell } from '@/components/site/site-shell';
 import { MarketChart } from '@/components/trading/market-chart';
 import { formatPrice } from '@/lib/markets';
@@ -8,8 +12,8 @@ import { useMarketFeed, MarketFeedStatus } from '@/components/trading/market-fee
 import { useAuthUser } from '@/hooks/use-auth';
 
 export const Route = createFileRoute('/')({
-  head: () => ({ meta: [{ title: 'Fintotac — Your edge in the markets' }, { name: 'description', content: 'Explore interactive market charts and practice trading with $100,000 in simulated money. Free to join.' }, { property: 'og:title', content: 'Fintotac — Your edge in the markets' }, { property: 'og:description', content: 'Explore interactive market charts and practice trading with simulated money.' }, { property: 'og:type', content: 'website' }, { name: 'twitter:card', content: 'summary_large_image' }] }),
-  loader: async ({ context }) => { await Promise.all([context.queryClient.ensureQueryData(marketQuotesQuery), context.queryClient.ensureQueryData(marketCandlesQuery('BTC', '1H'))]); },
+  head: () => ({ meta: [{ title: 'Fintotac — Your edge in the markets' }, { name: 'description', content: 'Explore exchange market charts, learn trading fundamentals and risk management, and practice with $100,000 in simulated money.' }, { property: 'og:title', content: 'Fintotac — Your edge in the markets' }, { property: 'og:description', content: 'Explore interactive market charts and practice trading with simulated money.' }, { property: 'og:type', content: 'website' }, { name: 'twitter:card', content: 'summary_large_image' }] }),
+  loader: async ({ context }) => { await Promise.all([context.queryClient.ensureQueryData(marketQuotesQuery), context.queryClient.ensureQueryData(marketCandlesQuery('BTC', '1H')), context.queryClient.ensureQueryData(marketNewsQuery)]); },
   errorComponent: ({ reset }) => <div className="empty-state"><p>The page couldn’t load.</p><button onClick={reset}>Try again</button></div>,
   notFoundComponent: () => <p>Page not found</p>,
   component: HomePage,
@@ -49,6 +53,9 @@ function HomePage() {
     <section className="site-section"><h2 className="section-title">Start in three steps</h2>
       <ol className="steps"><li className="site-card"><span>1</span><h3>Create your account</h3><p>Sign up with your name and email, or continue with Google.</p></li><li className="site-card"><span>2</span><h3>Pick a market</h3><p>Open a chart and get a feel for how the price moves.</p></li><li className="site-card"><span>3</span><h3>Place a practice order</h3><p>Buy or sell with virtual cash and track your portfolio.</p></li></ol>
     </section>
+    <MarketNews/>
+    <TradingEducation/>
+    <TradingTools/>
     <section className="site-section"><div className="cta-band"><div><Wallet size={26}/><h2>Ready to practice?</h2><p>Your $100,000 in virtual cash is waiting.</p></div>{user ? <Link to="/dashboard" className="site-button large">Open your dashboard<ArrowRight size={18}/></Link> : <Link to="/signup" className="site-button large">Sign up free<ArrowRight size={18}/></Link>}</div></section>
   </SiteShell>;
 }
