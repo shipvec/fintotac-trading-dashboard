@@ -8,3 +8,4 @@ describe('Practice trading rules', () => {
  it('rejects nonpositive or invalid quantities', () => { for (const q of [0,-1,NaN,Infinity,.000000001]) expect(validatePracticeOrder('buy', q, 100, 100, 0)).toBeTruthy(); });
  it('rejects orders below one cent', () => { expect(validatePracticeOrder('buy', .00000001, 100, 100, 0)).toBe('Order must be at least $0.01.'); });
 });
+it('blocks practice orders without a valid market price', () => { for (const price of [0, -1, NaN, Infinity]) expect(validatePracticeOrder('buy', 1, price, 100, 0)).toBe('A fresh market price is unavailable.'); });

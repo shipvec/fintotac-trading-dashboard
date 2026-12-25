@@ -18,5 +18,8 @@ export const placePracticeOrder = createServerFn({ method: 'POST' })
    const market = markets.find(m => m.symbol === data.symbol);
    if (!market) return { error: 'Choose a supported asset.' };
    const { executeOrder } = await import('./practice.server');
-   return executeOrder(context.userId, data, market.price);
+   const { getOrderQuote } = await import('./market-data.server');
+   const quote = await getOrderQuote(data.symbol);
+   if (!quote) return { error: 'A fresh market price is unavailable. No order was placed.' };
+   return executeOrder(context.userId, data, quote.price);
  });

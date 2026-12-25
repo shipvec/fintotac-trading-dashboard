@@ -1,8 +1,5 @@
 # Fintotac
-- [x] Create the branded market dashboard and interactive chart.
-- [x] Add persistent simulated balances, holdings, and practice buy/sell orders.
-- [x] Add Home, About and Contact pages with shared header and footer.
-- [x] Add Login, Sign up (name, email, password) and password reset (email, Google, Lovable); greet members by name.
-- [x] Move the trading dashboard to /dashboard, for signed-in members only, with practice accounts tied to the member.
-- [x] Store contact form messages and verify a test submission.
-- [x] Browser-check all pages on desktop and phone.
+- [ ] Replace sample prices across Home, dashboard, watchlist and practice trading with current exchange quotes.
+- [ ] Replace generated candles and fabricated metrics; show data source, freshness and failures.
+- [ ] Test pricing safeguards and verify the running website.
+- [ ] Stock quotes wait on a separate market-data connection (key request declined); show unavailable meanwhile.

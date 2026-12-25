@@ -13,16 +13,16 @@ function AboutPage() {
       <div><h2>Why Fintotac exists</h2><p>Trading looks simple until real money is on the line. Charts feel like noise, and one rushed decision can be expensive.</p><p>Fintotac gives you room to get comfortable first: read charts at your own pace, follow the assets you care about, and place practice orders to see how a decision would have played out.</p></div>
       <div className="site-card about-facts">
         <h3>What Fintotac is</h3>
-        <ul><li><Check size={16}/>Interactive charts across crypto, stocks and forex</li><li><Check size={16}/>A practice account with $100,000 in virtual cash</li><li><Check size={16}/>A portfolio and order history saved to your account</li></ul>
+        <ul><li><Check size={16}/>Exchange charts for crypto and forex; stock data awaits connection</li><li><Check size={16}/>A practice account with $100,000 in virtual cash</li><li><Check size={16}/>A portfolio and order history saved to your account</li></ul>
         <h3>What it isn’t</h3>
-        <ul className="not"><li><X size={16}/>A broker — no real-money trades are placed</li><li><X size={16}/>A live price feed — prices are samples for practice</li><li><X size={16}/>Financial advice</li></ul>
+        <ul className="not"><li><X size={16}/>A broker — no real-money trades are placed</li><li><X size={16}/>Tick-by-tick trading — exchange quotes refresh every 15 seconds</li><li><X size={16}/>Financial advice</li></ul>
       </div>
     </section>
     <section className="site-section"><h2 className="section-title">What we care about</h2>
       <div className="feature-grid">
         <article className="site-card"><Eye size={24}/><h3>Clarity</h3><p>One clean dashboard instead of a wall of numbers.</p></article>
         <article className="site-card"><GraduationCap size={24}/><h3>Learning by doing</h3><p>Place practice orders and watch your portfolio respond.</p></article>
-        <article className="site-card"><ShieldCheck size={24}/><h3>Honesty</h3><p>Sample prices and simulated money are always labeled as such.</p></article>
+        <article className="site-card"><ShieldCheck size={24}/><h3>Honesty</h3><p>Price sources, unavailable data and simulated money are clearly labeled.</p></article>
         <article className="site-card"><CandlestickChart size={24}/><h3>Good tools</h3><p>Candlestick and line charts, timeframes and zoom.</p></article>
       </div>
     </section>
