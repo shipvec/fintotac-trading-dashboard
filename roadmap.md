@@ -12,3 +12,4 @@
 - [ ] Fund/withdraw and orders through the dashboard screens are not browser-tested: the temporary test member was declined. Rules are covered by unit tests and a database self-check.
 - [ ] P2P vendor list is empty until the owner provides vendors to add.
 - [ ] Earlier unconfirmed account: user must use original confirmation link or try sign-up again with the same email; no credential or confirmation bypass.
+- [ ] Real-money funding and withdrawals: waiting on the owner's answers (how members pay in, whether trades use real money). Then: payment setup, withdrawal requests the owner approves, reset simulated balances to $0.
