@@ -47,7 +47,7 @@ function Dashboard() {
         <Link to="/dashboard" search={search} className="nav-item active"><LayoutDashboard size={19}/>Overview<span className="active-dot"/></Link>
         <button className="nav-item" onClick={() => scrollTo('markets')}><ChartNoAxesCombined size={19}/>Markets</button>
         <button className="nav-item" onClick={() => scrollTo('watchlist')}><Star size={19}/>Watchlist<span className="nav-count">4</span></button>
-        <button className="nav-item" onClick={() => scrollTo('practice')}><Activity size={19}/>Practice trading</button>
+        <button className="nav-item" onClick={() => scrollTo('practice')}><Activity size={19}/>Trading</button>
         <button className="nav-item" onClick={() => setDialog('learn')}><BookOpen size={19}/>Learning hub<ArrowUpRight size={14} className="nav-tail"/></button>
       </nav>
       <div className="sidebar-bottom"><div className="sidebar-tip"><div className="tip-icon"><Activity size={21}/></div><h3>A little clarity.<br/>A bigger edge.</h3><p>Get to know the markets,<br/>one chart at a time.</p><button onClick={() => setDialog('learn')}>Explore the basics <ArrowRight size={14}/></button></div><button className="nav-item help" onClick={() => setDialog('help')}><CircleHelp size={18}/>Help & resources<ArrowUpRight size={14} className="nav-tail"/></button><div className="sidebar-version"><span className="status-dot"/>Market explorer<span>v1.0</span></div></div>
