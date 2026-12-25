@@ -14,12 +14,38 @@ export type Database = {
   }
   public: {
     Tables: {
+      contact_submissions: {
+        Row: {
+          created_at: string
+          email: string
+          id: string
+          message: string
+          name: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          email: string
+          id?: string
+          message: string
+          name: string
+        }
+        Update: {
+          created_at?: string
+          email?: string
+          id?: string
+          message?: string
+          name?: string
+        }
+        Relationships: []
+      }
       practice_accounts: {
         Row: {
           cash: number
           created_at: string
           id: string
           session_hash: string
+          user_id: string | null
         }
         ComputedFields: never
         Insert: {
@@ -27,12 +53,14 @@ export type Database = {
           created_at?: string
           id?: string
           session_hash: string
+          user_id?: string | null
         }
         Update: {
           cash?: number
           created_at?: string
           id?: string
           session_hash?: string
+          user_id?: string | null
         }
         Relationships: []
       }
@@ -104,6 +132,25 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
+      }
+      profiles: {
+        Row: {
+          created_at: string
+          display_name: string | null
+          id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          display_name?: string | null
+          id: string
+        }
+        Update: {
+          created_at?: string
+          display_name?: string | null
+          id?: string
+        }
+        Relationships: []
       }
     }
     Views: {

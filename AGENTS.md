@@ -32,4 +32,6 @@ use the editor.
 ## Project architecture
 - Use TanStack Start with the root dashboard route and reusable trading UI under `src/components/trading`; this keeps market presentation separate from routing.
 - Keep sample market fixtures deterministic and client-safe in `src/lib/markets.ts`; server-side randomness would break deployment and hydration.
-- Practice trading uses private Cloud tables accessible only through server functions; a server-generated, hashed guest cookie identifies the account and a transactional SQL function serializes balance and holdings updates.
+- Practice trading uses private Cloud tables reached only through server functions that require a signed-in member; the account is keyed by the member's user ID and a transactional SQL function serializes balance and holdings updates.
+- Public marketing pages are top-level routes wrapped in `SiteShell` (`src/components/site`); members-only pages live under `src/routes/_authenticated/`, whose layout owns the sign-in gate.
+- Session state for UI comes from `useAuthUser`/`useMember` in `src/hooks/use-auth.ts`, fed by the single auth listener in `__root.tsx`; no other auth subscribers, so header and gate never disagree.

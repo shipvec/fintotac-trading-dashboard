@@ -12,6 +12,8 @@ import { useEffect, type ReactNode } from "react";
 
 import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
+import { supabase } from "@/integrations/supabase/client";
+import { authUserQuery, toAuthUser } from "@/hooks/use-auth";
 
 function NotFoundComponent() {
   return (
@@ -121,6 +123,19 @@ function RootShell({ children }: { children: ReactNode }) {
 
 function RootComponent() {
   const { queryClient } = Route.useRouteContext();
+  const router = useRouter();
+  useEffect(() => {
+    // The single auth listener: keeps the header and protected pages in step with the session.
+    const { data } = supabase.auth.onAuthStateChange((event, session) => {
+      if (event !== "SIGNED_IN" && event !== "SIGNED_OUT" && event !== "USER_UPDATED") return;
+      queryClient.setQueryData(authUserQuery.queryKey, toAuthUser(session));
+      void router.invalidate();
+      if (event !== "SIGNED_OUT") {
+        void queryClient.invalidateQueries({ predicate: (q) => q.queryKey[0] !== "auth-user" });
+      }
+    });
+    return () => data.subscription.unsubscribe();
+  }, [router, queryClient]);
 
   return (
     <QueryClientProvider client={queryClient}>

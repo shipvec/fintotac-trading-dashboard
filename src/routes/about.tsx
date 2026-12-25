@@ -1,0 +1,31 @@
+import { createFileRoute, Link } from '@tanstack/react-router';
+import { ArrowRight, CandlestickChart, Eye, GraduationCap, ShieldCheck, Wallet, X, Check } from 'lucide-react';
+import { SiteShell } from '@/components/site/site-shell';
+
+export const Route = createFileRoute('/about')({
+  head: () => ({ meta: [{ title: 'About — Fintotac' }, { name: 'description', content: 'Fintotac is a place to explore market charts and practice trading with simulated money, so you can learn without risking your own.' }, { property: 'og:title', content: 'About — Fintotac' }, { property: 'og:description', content: 'Explore market charts and practice trading with simulated money.' }, { property: 'og:type', content: 'website' }, { name: 'twitter:card', content: 'summary' }] }),
+  component: AboutPage,
+});
+function AboutPage() {
+  return <SiteShell>
+    <section className="page-hero"><div className="site-eyebrow"><span/>ABOUT FINTOTAC</div><h1>Learn the markets before you risk a cent<span>.</span></h1><p>Fintotac is a place to explore market charts and practice buying and selling with simulated money.</p></section>
+    <section className="site-section about-story">
+      <div><h2>Why Fintotac exists</h2><p>Trading looks simple until real money is on the line. Charts feel like noise, and one rushed decision can be expensive.</p><p>Fintotac gives you room to get comfortable first: read charts at your own pace, follow the assets you care about, and place practice orders to see how a decision would have played out.</p></div>
+      <div className="site-card about-facts">
+        <h3>What Fintotac is</h3>
+        <ul><li><Check size={16}/>Interactive charts across crypto, stocks and forex</li><li><Check size={16}/>A practice account with $100,000 in virtual cash</li><li><Check size={16}/>A portfolio and order history saved to your account</li></ul>
+        <h3>What it isn’t</h3>
+        <ul className="not"><li><X size={16}/>A broker — no real-money trades are placed</li><li><X size={16}/>A live price feed — prices are samples for practice</li><li><X size={16}/>Financial advice</li></ul>
+      </div>
+    </section>
+    <section className="site-section"><h2 className="section-title">What we care about</h2>
+      <div className="feature-grid">
+        <article className="site-card"><Eye size={24}/><h3>Clarity</h3><p>One clean dashboard instead of a wall of numbers.</p></article>
+        <article className="site-card"><GraduationCap size={24}/><h3>Learning by doing</h3><p>Place practice orders and watch your portfolio respond.</p></article>
+        <article className="site-card"><ShieldCheck size={24}/><h3>Honesty</h3><p>Sample prices and simulated money are always labeled as such.</p></article>
+        <article className="site-card"><CandlestickChart size={24}/><h3>Good tools</h3><p>Candlestick and line charts, timeframes and zoom.</p></article>
+      </div>
+    </section>
+    <section className="site-section"><div className="cta-band"><div><Wallet size={26}/><h2>Start with $100,000 in virtual cash</h2><p>Create a free account and place your first practice order.</p></div><Link to="/signup" className="site-button large">Create your account<ArrowRight size={18}/></Link></div></section>
+  </SiteShell>;
+}
