@@ -50,6 +50,48 @@ export type Database = {
           },
         ]
       }
+      balance_adjustments: {
+        Row: {
+          admin_id: string
+          amount: number
+          balance_after: number
+          balance_before: number
+          created_at: string
+          id: string
+          practice_account_id: string
+          reason: string
+        }
+        ComputedFields: never
+        Insert: {
+          admin_id: string
+          amount: number
+          balance_after: number
+          balance_before: number
+          created_at?: string
+          id: string
+          practice_account_id: string
+          reason: string
+        }
+        Update: {
+          admin_id?: string
+          amount?: number
+          balance_after?: number
+          balance_before?: number
+          created_at?: string
+          id?: string
+          practice_account_id?: string
+          reason?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "balance_adjustments_practice_account_id_fkey"
+            columns: ["practice_account_id"]
+            isOneToOne: false
+            referencedRelation: "practice_accounts"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       contact_submissions: {
         Row: {
           created_at: string
@@ -382,6 +424,20 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      adjust_member_balance: {
+        Args: {
+          p_account_id: string
+          p_admin_id: string
+          p_amount: number
+          p_reason: string
+          p_request_id: string
+        }
+        Returns: boolean
+      }
+      admin_records: {
+        Args: { p_page: number; p_section: string }
+        Returns: Json
+      }
       close_funding: {
         Args: { p_request_id: string; p_status: string }
         Returns: boolean

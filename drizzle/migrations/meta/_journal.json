@@ -36,6 +36,13 @@
       "when": 1798235187967,
       "tag": "0004_user_roles_policy_initplan",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1798238612342,
+      "tag": "0005_admin_records_and_balance_adjustments",
+      "breakpoints": true
     }
   ]
 }
