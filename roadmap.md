@@ -1,7 +1,9 @@
 # Fintotac
 - [x] Add Crypto wallet to Fund account with a clear awaiting-setup state; no deposits or balance changes until configured.
 - [x] Validate the owner's BTC receiving address and show it as inactive setup information, not deposit instructions.
-- [ ] Activate USDT, ETH and BTC wallet funding: waiting on the owner's USDT network, ETH/USDT receiving public addresses and a payment-confirmation method. BTC address supplied.
+- [x] Validate and show the owner's ETH and USDT address as inactive setup information.
+- [x] Label USDT funding as Ethereum (ERC20), as confirmed by the owner.
+- [ ] Activate USDT, ETH and BTC wallet funding: receiving addresses supplied; waiting on separate ETH network confirmation and a payment-confirmation method.
 - [x] Replace sample prices across Home, dashboard, watchlist and practice trading with current exchange quotes.
 - [x] Replace generated candles and fabricated metrics; show data source, freshness and failures.
 - [x] Test pricing safeguards and verify Home automatic price refresh in the running website.
