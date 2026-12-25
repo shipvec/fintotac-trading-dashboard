@@ -21,7 +21,7 @@ function HomePage() {
         <div className="home-hero-actions">
           {user ? <Link to="/dashboard" className="site-button large">Open your dashboard<ArrowRight size={18}/></Link> : <><Link to="/signup" className="site-button large">Create free account<ArrowRight size={18}/></Link><Link to="/login" className="site-button large ghost">Log in</Link></>}
         </div>
-        <div className="home-hero-note"><ShieldCheck size={15}/>No real money. No card needed.</div>
+        <div className="home-hero-note"><ShieldCheck size={15}/>{'\n'}</div>
       </div>
       <div className="panel home-hero-chart" aria-label="Sample Bitcoin chart">
         <div className="home-chart-head"><div><b>{bitcoin.name}</b><span>{bitcoin.symbol}/USD</span></div><div><strong>${formatPrice(bitcoin.price)}</strong><span className="preview-badge">SAMPLE PRICES</span></div></div>
