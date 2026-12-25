@@ -15,4 +15,5 @@
 - [ ] Real-money funding: owner chose BOTH card (Stripe) and P2P vendor. Set up Stripe; card top-ups credit the balance automatically.
 - [ ] P2P funding: member reports a payment to a vendor; owner confirms it before the balance changes.
 - [ ] Withdrawals: member sends a request; owner approves and pays out manually. Needs an owner-only review page and an owner account.
-- [ ] Waiting on owner: whether trades use the real balance (decides one real balance vs separate practice balance) before resetting simulated balances to $0.
+- [ ] Trades use the real balance (owner confirmed): new accounts start at $0, remove simulated wording, disclose that orders are filled by Fintotac, not an exchange.
+- [ ] Approver account: owner will name a different account by email after it signs up; grant it the approval role then. Until then nobody can confirm P2P payments or approve withdrawals.
