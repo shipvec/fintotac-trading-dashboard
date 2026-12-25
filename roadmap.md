@@ -12,8 +12,8 @@
 - [ ] Fund/withdraw and orders through the dashboard screens are not browser-tested: the temporary test member was declined. Rules are covered by unit tests and a database self-check.
 - [ ] P2P vendor list is empty until the owner provides vendors to add.
 - [ ] Earlier unconfirmed account: user must use original confirmation link or try sign-up again with the same email; no credential or confirmation bypass.
-- [ ] Real-money funding: owner chose BOTH card (Stripe) and P2P vendor. Set up Stripe; card top-ups credit the balance automatically.
-- [ ] P2P funding: member reports a payment to a vendor; owner confirms it before the balance changes.
-- [ ] Withdrawals: member sends a request; owner approves and pays out manually. Needs an owner-only review page and an owner account.
-- [ ] Trades use the real balance (owner confirmed): new accounts start at $0, remove simulated wording, disclose that orders are filled by Fintotac, not an exchange.
-- [ ] Approver account: owner will name a different account by email after it signs up; grant it the approval role then. Until then nobody can confirm P2P payments or approve withdrawals.
+- [x] Real-money accounts: card funding (test mode), P2P funding requests, withdrawal requests, approvals page, $0 starting balance, real-money wording, simulated balances cleared.
+- [ ] Approver account: owner will send the email of a different account after it signs up; grant it the approval role then. Until then nobody can confirm P2P payments, approve withdrawals or add vendors.
+- [ ] Going live: owner completes the steps in the Payments tab; card payments are test-only until then. Any balances credited by test payments must be cleared before launch.
+- [ ] Not browser-tested: approvals page as an approver, P2P funding with a real vendor. Payment confirmation was tested by delivering the signed confirmation locally; the hosted preview receives it only after this change is saved.
+- [ ] Owner to confirm licensing for holding customer funds in their country.

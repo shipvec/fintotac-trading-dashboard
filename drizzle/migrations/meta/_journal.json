@@ -22,6 +22,20 @@
       "when": 1798234293065,
       "tag": "0002_account_wallet_notifications_vendors",
       "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1798234950540,
+      "tag": "0003_real_money_funding_withdrawals_roles",
+      "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1798235187967,
+      "tag": "0004_user_roles_policy_initplan",
+      "breakpoints": true
     }
   ]
 }

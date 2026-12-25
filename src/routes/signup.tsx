@@ -5,7 +5,7 @@ import { SiteShell } from '@/components/site/site-shell';
 import { AuthCard, SocialButtons, useGoToDashboardWhenSignedIn } from '@/components/site/auth-card';
 
 export const Route = createFileRoute('/signup')({
-  head: () => ({ meta: [{ title: 'Sign up — Fintotac' }, { name: 'description', content: 'Create your free Fintotac account and start practicing with $100,000 in simulated money.' }, { property: 'og:title', content: 'Sign up — Fintotac' }, { property: 'og:description', content: 'Create your free account and practice trading with simulated money.' }, { property: 'og:type', content: 'website' }, { name: 'twitter:card', content: 'summary' }] }),
+  head: () => ({ meta: [{ title: 'Sign up — Fintotac' }, { name: 'description', content: 'Create your Fintotac account to explore markets, fund your account and trade.' }, { property: 'og:title', content: 'Sign up — Fintotac' }, { property: 'og:description', content: 'Create your account to explore markets, fund it and trade.' }, { property: 'og:type', content: 'website' }, { name: 'twitter:card', content: 'summary' }] }),
   component: SignupPage,
 });
 function SignupPage() {
@@ -28,7 +28,7 @@ function SignupPage() {
     if (!data.session) setSent(true);
   };
   if (sent) return <SiteShell><AuthCard title="Continue to log in" subtitle="Email confirmation is not required. Log in to open your dashboard." footer={<Link to="/login">Log in</Link>}>{null}</AuthCard></SiteShell>;
-  return <SiteShell><AuthCard title="Create your account" subtitle="Practice with $100,000 in simulated money. No email confirmation required." footer={<>Already have an account? <Link to="/login">Log in</Link></>}>
+  return <SiteShell><AuthCard title="Create your account" subtitle="Explore markets, fund your account and trade. No email confirmation required." footer={<>Already have an account? <Link to="/login">Log in</Link></>}>
     <SocialButtons/>
     <form className="site-form" onSubmit={e => void submit(e)}>
       <label htmlFor="signup-name">Name</label>

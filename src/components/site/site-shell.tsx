@@ -36,10 +36,10 @@ export function SiteShell({ children }: { children: ReactNode }) {
     <main className="site-main">{children}</main>
     <footer className="site-footer">
       <div className="site-footer-inner">
-        <div><Brand/><p>A clearer view of the markets, and a safe place to practice.</p></div>
+        <div><Brand/><p>A clearer view of the markets, and one place to trade them.</p></div>
         <nav aria-label="Footer navigation"><Link to="/">Home</Link><Link to="/about">About</Link><Link to="/contact">Contact</Link><Link to="/login">Log in</Link><Link to="/signup">Sign up</Link></nav>
       </div>
-      <div className="site-footer-note"><span>© 2026 Fintotac</span><span><ShieldCheck size={14}/>Exchange quotes and simulated money. Not financial advice.</span></div>
+      <div className="site-footer-note"><span>© 2026 Fintotac</span><span><ShieldCheck size={14}/>Exchange quotes. Trading can result in losses. Not financial advice.</span></div>
     </footer>
   </div>;
 }

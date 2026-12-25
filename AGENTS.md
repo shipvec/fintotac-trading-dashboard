@@ -32,7 +32,9 @@ use the editor.
 ## Project architecture
 - Use TanStack Start with the root dashboard route and reusable trading UI under `src/components/trading`; this keeps market presentation separate from routing.
 - Keep only asset metadata in `src/lib/markets.ts`; obtain quotes and OHLC from Kraken through server functions, never invent fallback prices. Practice orders fetch their own current quote server-side and fail closed when unavailable.
-- Practice trading uses private Cloud tables reached only through server functions that require a signed-in member; the account is keyed by the member's user ID and a transactional SQL function serializes balance and holdings updates.
+- Member accounts hold real money in private Cloud tables (`practice_*` names are historical) reached only through server functions that require a signed-in member; every balance change goes through a transactional SQL function, never a direct update, so funds cannot be credited or spent twice.
+- Card funding credits a balance only in the signature-verified payments webhook, and only when the paid session matches the stored funding request exactly; the server, not the browser, picks the payments environment (`fundingEnvironment`), so test payments stop counting once live payments exist.
+- P2P funding and withdrawals are requests an approver resolves on `/admin`; approver rights live in `user_roles` and are checked with the caller's own session (`has_role`) before any admin-client work.
 - Public marketing pages are top-level routes wrapped in `SiteShell` (`src/components/site`); members-only pages live under `src/routes/_authenticated/`, whose layout owns the sign-in gate.
 - Session state for UI comes from `useAuthUser`/`useMember` in `src/hooks/use-auth.ts`, fed by the single auth listener in `__root.tsx`; no other auth subscribers, so header and gate never disagree.
 

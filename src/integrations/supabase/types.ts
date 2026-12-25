@@ -75,6 +75,64 @@ export type Database = {
         }
         Relationships: []
       }
+      funding_requests: {
+        Row: {
+          amount: number
+          created_at: string
+          environment: string | null
+          id: string
+          method: string
+          practice_account_id: string
+          reference: string | null
+          resolved_at: string | null
+          status: string
+          stripe_session_id: string | null
+          vendor_id: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          amount: number
+          created_at?: string
+          environment?: string | null
+          id?: string
+          method: string
+          practice_account_id: string
+          reference?: string | null
+          resolved_at?: string | null
+          status?: string
+          stripe_session_id?: string | null
+          vendor_id?: string | null
+        }
+        Update: {
+          amount?: number
+          created_at?: string
+          environment?: string | null
+          id?: string
+          method?: string
+          practice_account_id?: string
+          reference?: string | null
+          resolved_at?: string | null
+          status?: string
+          stripe_session_id?: string | null
+          vendor_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "funding_requests_practice_account_id_fkey"
+            columns: ["practice_account_id"]
+            isOneToOne: false
+            referencedRelation: "practice_accounts"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "funding_requests_vendor_id_fkey"
+            columns: ["vendor_id"]
+            isOneToOne: false
+            referencedRelation: "p2p_vendors"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       p2p_vendors: {
         Row: {
           contact: string
@@ -208,6 +266,7 @@ export type Database = {
           amount: number
           balance_after: number
           created_at: string
+          detail: string | null
           id: string
           kind: string
           practice_account_id: string
@@ -217,6 +276,7 @@ export type Database = {
           amount: number
           balance_after: number
           created_at?: string
+          detail?: string | null
           id: string
           kind: string
           practice_account_id: string
@@ -225,6 +285,7 @@ export type Database = {
           amount?: number
           balance_after?: number
           created_at?: string
+          detail?: string | null
           id?: string
           kind?: string
           practice_account_id?: string
@@ -258,11 +319,74 @@ export type Database = {
         }
         Relationships: []
       }
+      user_roles: {
+        Row: {
+          id: string
+          role: Database["public"]["Enums"]["app_role"]
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          id?: string
+          role: Database["public"]["Enums"]["app_role"]
+          user_id: string
+        }
+        Update: {
+          id?: string
+          role?: Database["public"]["Enums"]["app_role"]
+          user_id?: string
+        }
+        Relationships: []
+      }
+      withdrawal_requests: {
+        Row: {
+          amount: number
+          created_at: string
+          id: string
+          payout_details: string
+          practice_account_id: string
+          resolved_at: string | null
+          status: string
+        }
+        ComputedFields: never
+        Insert: {
+          amount: number
+          created_at?: string
+          id: string
+          payout_details: string
+          practice_account_id: string
+          resolved_at?: string | null
+          status?: string
+        }
+        Update: {
+          amount?: number
+          created_at?: string
+          id?: string
+          payout_details?: string
+          practice_account_id?: string
+          resolved_at?: string | null
+          status?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "withdrawal_requests_practice_account_id_fkey"
+            columns: ["practice_account_id"]
+            isOneToOne: false
+            referencedRelation: "practice_accounts"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
     }
     Views: {
       [_ in never]: never
     }
     Functions: {
+      close_funding: {
+        Args: { p_request_id: string; p_status: string }
+        Returns: boolean
+      }
+      complete_funding: { Args: { p_request_id: string }; Returns: boolean }
       execute_practice_order: {
         Args: {
           p_account_id: string
@@ -274,18 +398,29 @@ export type Database = {
         }
         Returns: undefined
       }
-      execute_practice_transfer: {
+      has_role: {
+        Args: {
+          _role: Database["public"]["Enums"]["app_role"]
+          _user_id: string
+        }
+        Returns: boolean
+      }
+      request_withdrawal: {
         Args: {
           p_account_id: string
           p_amount: number
-          p_kind: string
-          p_transfer_id: string
+          p_details: string
+          p_request_id: string
         }
         Returns: undefined
       }
+      resolve_withdrawal: {
+        Args: { p_paid: boolean; p_request_id: string }
+        Returns: boolean
+      }
     }
     Enums: {
-      [_ in never]: never
+      app_role: "admin" | "user"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -412,6 +547,8 @@ export type CompositeTypes<
 
 export const Constants = {
   public: {
-    Enums: {},
+    Enums: {
+      app_role: ["admin", "user"],
+    },
   },
 } as const

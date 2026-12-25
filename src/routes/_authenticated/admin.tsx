@@ -1,0 +1,47 @@
+import { createFileRoute, Link } from '@tanstack/react-router';
+import { useState } from 'react';
+import { queryOptions, useMutation, useQueryClient, useSuspenseQuery } from '@tanstack/react-query';
+import { useServerFn } from '@tanstack/react-start';
+import { ArrowLeft, ShieldCheck } from 'lucide-react';
+import { getReviewQueue, decideFunding, decideWithdrawal, createVendor, toggleVendor } from '@/lib/funding.functions';
+import { formatPrice } from '@/lib/markets';
+
+const reviewQuery = queryOptions({ queryKey: ['review-queue'], queryFn: () => getReviewQueue(), staleTime: 0 });
+export const Route = createFileRoute('/_authenticated/admin')({
+  loader: ({ context }) => context.queryClient.ensureQueryData(reviewQuery),
+  head: () => ({ meta: [{ title: 'Approvals — Fintotac' }, { name: 'description', content: 'Confirm P2P payments, approve withdrawals and manage P2P vendors.' }, { name: 'robots', content: 'noindex' }, { property: 'og:title', content: 'Approvals — Fintotac' }, { property: 'og:description', content: 'Confirm P2P payments, approve withdrawals and manage P2P vendors.' }, { property: 'og:type', content: 'website' }, { name: 'twitter:card', content: 'summary' }] }),
+  errorComponent: ({ reset }) => <div className="empty-state"><h1>Approvals couldn’t load</h1><p>Check your connection and try again.</p><button onClick={reset}>Try again</button></div>,
+  notFoundComponent: () => <div className="empty-state"><h1>Page not found</h1><Link to="/dashboard">Back to dashboard</Link></div>,
+  component: Approvals,
+});
+const when = (iso: string) => new Date(iso).toLocaleString('en-US', { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' });
+function Approvals() {
+  const { data } = useSuspenseQuery(reviewQuery);
+  const queryClient = useQueryClient();
+  const [notice, setNotice] = useState('');
+  const [vendor, setVendor] = useState({ name: '', paymentMethods: '', minAmount: '10', maxAmount: '1000', contact: '' });
+  const refresh = async (result: { error: string | null }) => { setNotice(result.error ?? 'Saved.'); await Promise.all([queryClient.invalidateQueries({ queryKey: ['review-queue'] }), queryClient.invalidateQueries({ queryKey: ['p2p-vendors'] })]); };
+  const fail = () => setNotice('That didn’t go through. Please try again.');
+  const funding = useMutation({ mutationFn: useServerFn(decideFunding), onSuccess: refresh, onError: fail });
+  const withdrawal = useMutation({ mutationFn: useServerFn(decideWithdrawal), onSuccess: refresh, onError: fail });
+  const saveVendor = useServerFn(createVendor);
+  const addVendor = useMutation({ mutationFn: saveVendor, onSuccess: async result => { if (!result.error) setVendor({ name: '', paymentMethods: '', minAmount: '10', maxAmount: '1000', contact: '' }); await refresh(result); }, onError: () => setNotice('Check the vendor details: amounts must be between $10 and $50,000.') });
+  const toggle = useMutation({ mutationFn: useServerFn(toggleVendor), onSuccess: refresh, onError: fail });
+  const busy = funding.isPending || withdrawal.isPending || toggle.isPending;
+  if (!data.allowed) return <div className="empty-state"><ShieldCheck size={26}/><h1>This page is for approvers</h1><p>Your account can’t confirm payments or approve withdrawals.</p><Link to="/dashboard">Back to dashboard</Link></div>;
+  return <div className="approvals"><Link to="/dashboard" className="approvals-back"><ArrowLeft size={14}/>Dashboard</Link><h1>Approvals</h1><p className="approvals-lead">Confirm a P2P payment only after you have seen the money arrive. Mark a withdrawal paid only after you have sent it.</p>
+    {notice && <p className="practice-feedback positive" role="status">{notice}</p>}
+    <section className="panel"><h2>P2P payments to confirm <span className="count-badge">{data.funding.length}</span></h2>{data.funding.length ? <ul className="review-list">{data.funding.map(f => <li key={f.id}><div><b>{f.member} · ${formatPrice(f.amount)}</b><span>{f.vendor} · reference: {f.reference}</span><time dateTime={f.createdAt}>{when(f.createdAt)}</time></div><div className="review-actions"><button className="primary-button" disabled={busy} onClick={() => funding.mutate({ data: { id: f.id, approve: true } })}>Confirm</button><button className="account-secondary" disabled={busy} onClick={() => funding.mutate({ data: { id: f.id, approve: false } })}>Reject</button></div></li>)}</ul> : <p className="account-empty">Nothing waiting.</p>}</section>
+    <section className="panel"><h2>Withdrawals to pay <span className="count-badge">{data.withdrawals.length}</span></h2>{data.withdrawals.length ? <ul className="review-list">{data.withdrawals.map(w => <li key={w.id}><div><b>{w.member} · ${formatPrice(w.amount)}</b><span className="review-details">{w.details}</span><time dateTime={w.createdAt}>{when(w.createdAt)}</time></div><div className="review-actions"><button className="primary-button" disabled={busy} onClick={() => withdrawal.mutate({ data: { id: w.id, paid: true } })}>Mark paid</button><button className="account-secondary" disabled={busy} onClick={() => withdrawal.mutate({ data: { id: w.id, paid: false } })}>Reject and return</button></div></li>)}</ul> : <p className="account-empty">Nothing waiting.</p>}</section>
+    <section className="panel"><h2>P2P vendors <span className="count-badge">{data.vendors.length}</span></h2>{data.vendors.length > 0 && <ul className="review-list">{data.vendors.map(v => <li key={v.id}><div><b>{v.name}{!v.active && ' (hidden)'}</b><span>{v.paymentMethods} · ${formatPrice(v.minAmount)} – ${formatPrice(v.maxAmount)}</span><span>{v.contact}</span></div><div className="review-actions"><button className="account-secondary" disabled={busy} onClick={() => toggle.mutate({ data: { id: v.id, active: !v.active } })}>{v.active ? 'Hide' : 'Show'}</button></div></li>)}</ul>}
+      <form className="transfer-form vendor-form" onSubmit={e => { e.preventDefault(); addVendor.mutate({ data: { name: vendor.name, paymentMethods: vendor.paymentMethods, minAmount: Number(vendor.minAmount), maxAmount: Number(vendor.maxAmount), contact: vendor.contact } }); }}>
+        <h3>Add a vendor</h3>
+        <label htmlFor="vendor-name">Name</label><input id="vendor-name" className="transfer-text" required maxLength={80} value={vendor.name} onChange={e => setVendor({ ...vendor, name: e.target.value })}/>
+        <label htmlFor="vendor-methods">Payment methods</label><input id="vendor-methods" className="transfer-text" required maxLength={200} placeholder="Bank transfer, mobile money…" value={vendor.paymentMethods} onChange={e => setVendor({ ...vendor, paymentMethods: e.target.value })}/>
+        <label htmlFor="vendor-min">Minimum (USD)</label><input id="vendor-min" className="transfer-text" type="number" min="10" max="50000" step="0.01" required value={vendor.minAmount} onChange={e => setVendor({ ...vendor, minAmount: e.target.value })}/>
+        <label htmlFor="vendor-max">Maximum (USD)</label><input id="vendor-max" className="transfer-text" type="number" min="10" max="50000" step="0.01" required value={vendor.maxAmount} onChange={e => setVendor({ ...vendor, maxAmount: e.target.value })}/>
+        <label htmlFor="vendor-contact">Contact details</label><input id="vendor-contact" className="transfer-text" required maxLength={200} placeholder="Phone, WhatsApp or email" value={vendor.contact} onChange={e => setVendor({ ...vendor, contact: e.target.value })}/>
+        <button className="practice-submit" disabled={addVendor.isPending}>{addVendor.isPending ? 'Saving…' : 'Add vendor'}</button>
+      </form></section>
+  </div>;
+}

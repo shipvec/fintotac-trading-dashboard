@@ -1,0 +1,1 @@
+ALTER POLICY "Members can read their own roles" ON public.user_roles USING (user_id = (select auth.uid()));

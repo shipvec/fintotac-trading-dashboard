@@ -23,13 +23,6 @@ export const placePracticeOrder = createServerFn({ method: 'POST' })
    if (!quote) return { error: 'A fresh market price is unavailable. No order was placed.' };
    return executeOrder(context.userId, data, quote.price);
  });
-export const transferPracticeFunds = createServerFn({ method: 'POST' })
- .middleware([requireSupabaseAuth])
- .inputValidator(z.object({ kind: z.enum(['deposit','withdrawal']), amount: z.number().positive().max(10000000).refine(n => Math.abs(n * 100 - Math.round(n * 100)) < .0001, 'Use dollars and cents.'), transferId: z.string().uuid() }))
- .handler(async ({ data, context }) => {
-   const { transferFunds } = await import('./practice.server');
-   return transferFunds(context.userId, data);
- });
 export const markNotificationsRead = createServerFn({ method: 'POST' }).middleware([requireSupabaseAuth]).handler(async ({ context }) => {
   const { markNotificationsRead: markRead } = await import('./practice.server');
   await markRead(context.userId);

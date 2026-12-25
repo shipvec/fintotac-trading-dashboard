@@ -261,3 +261,30 @@ main { padding: 32px; max-width: 1640px; margin: 0 auto; }.welcome { display: fl
 .transfer-form label { font-size: 12px; font-weight: 500; }
 @media(max-width:850px) { .account-grid { grid-template-columns: 1fr; }.account-block+.account-block { border-left: 0; border-top: 1px solid var(--border); } }
 @media(max-width:650px) { .account-top { padding: 18px 15px; }.account-balance>strong { font-size: 27px; }.account-actions { width: 100%; }.account-actions>* { flex: 1 1 auto; justify-content: center; }.account-block { padding: 18px 15px; }.account-bell { padding: 7px 9px; } }
+.payment-banner { padding: 8px 16px; text-align: center; font-size: 11px; background: oklch(.32 .09 75 / .45); border-bottom: 1px solid oklch(.6 .13 75 / .5); color: var(--foreground); }
+.payment-banner.missing { background: oklch(.32 .1 18 / .45); border-bottom-color: oklch(.6 .15 18 / .5); }
+.payment-banner a { text-decoration: underline; }
+.transfer-dialog { max-height: 90dvh; overflow-y: auto; }
+.transfer-form .practice-side button { display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
+.transfer-text, .transfer-form select { width: 100%; background: var(--background); border: 1px solid var(--border); border-radius: 7px; padding: 10px 12px; color: var(--foreground); font: inherit; font-size: 13px; }
+.transfer-text:focus-visible, .transfer-form select:focus-visible { outline: 2px solid var(--primary); outline-offset: 1px; }
+textarea.transfer-text { resize: vertical; }
+.transfer-hint { color: var(--muted-foreground); font-size: 11px; line-height: 1.6; }
+.card-checkout { background: #fff; border-radius: 10px; overflow: hidden; min-height: 320px; margin: 8px 0 12px; }
+.pending-list { margin-bottom: 6px; border: 1px dashed var(--border); border-radius: 8px; padding: 0 12px; }
+.pending-list b { display: inline-flex; align-items: center; gap: 6px; color: var(--bnb); }
+.approvals { max-width: 900px; margin: 0 auto; padding: 32px 20px 60px; font-size: 13px; display: grid; gap: 18px; }
+.approvals-back { display: inline-flex; align-items: center; gap: 6px; color: var(--muted-foreground); font-size: 12px; }
+.approvals h1 { font-size: 26px; font-weight: 600; letter-spacing: -.6px; }
+.approvals-lead { color: var(--muted-foreground); }
+.approvals .panel { padding: 20px; }
+.approvals h2 { font-size: 15px; font-weight: 550; display: flex; align-items: center; gap: 9px; margin-bottom: 8px; }
+.approvals h3 { font-size: 13px; font-weight: 550; margin-top: 8px; }
+.review-list { list-style: none; margin: 0; padding: 0; }
+.review-list li { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; padding: 13px 0; border-bottom: 1px solid var(--border); }
+.review-list li>div:first-child { display: flex; flex-direction: column; gap: 4px; min-width: 0; flex: 1 1 260px; }
+.review-list b { font-weight: 550; }
+.review-list span, .review-list time { color: var(--muted-foreground); font-size: 11px; overflow-wrap: anywhere; }
+.review-details { white-space: pre-wrap; }
+.review-actions { display: flex; gap: 8px; }
+.vendor-form { max-width: 420px; margin-top: 14px; }
