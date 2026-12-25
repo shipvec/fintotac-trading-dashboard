@@ -1,6 +1,5 @@
 import { createFileRoute, Link } from '@tanstack/react-router';
 import { useState } from 'react';
-import { MailCheck } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
 import { SiteShell } from '@/components/site/site-shell';
 import { AuthCard, SocialButtons, useGoToDashboardWhenSignedIn } from '@/components/site/auth-card';
@@ -25,11 +24,11 @@ function SignupPage() {
     const { data, error: failure } = await supabase.auth.signUp({ email, password, options: { emailRedirectTo: `${window.location.origin}/login`, data: { display_name: name.trim().slice(0, 80) } } });
     setBusy(false);
     if (failure) { setError(failure.message || 'We couldn’t create your account. Please try again.'); return; }
-    // With email confirmation on, there is no session until the link in the email is clicked.
+    // New accounts are auto-confirmed. Existing accounts may still need to log in.
     if (!data.session) setSent(true);
   };
-  if (sent) return <SiteShell><AuthCard title="Check your email" subtitle={`We sent a confirmation link to ${email}. Open it to finish creating your account.`} footer={<>Already confirmed? <Link to="/login">Log in</Link></>}><div className="auth-sent"><MailCheck size={34}/></div></AuthCard></SiteShell>;
-  return <SiteShell><AuthCard title="Create your account" subtitle="Practice trading with $100,000 in simulated money." footer={<>Already have an account? <Link to="/login">Log in</Link></>}>
+  if (sent) return <SiteShell><AuthCard title="Continue to log in" subtitle="Email confirmation is not required. Log in to open your dashboard." footer={<Link to="/login">Log in</Link>}>{null}</AuthCard></SiteShell>;
+  return <SiteShell><AuthCard title="Create your account" subtitle="Practice with $100,000 in simulated money. No email confirmation required." footer={<>Already have an account? <Link to="/login">Log in</Link></>}>
     <SocialButtons/>
     <form className="site-form" onSubmit={e => void submit(e)}>
       <label htmlFor="signup-name">Name</label>

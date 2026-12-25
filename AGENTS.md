@@ -35,3 +35,5 @@ use the editor.
 - Practice trading uses private Cloud tables reached only through server functions that require a signed-in member; the account is keyed by the member's user ID and a transactional SQL function serializes balance and holdings updates.
 - Public marketing pages are top-level routes wrapped in `SiteShell` (`src/components/site`); members-only pages live under `src/routes/_authenticated/`, whose layout owns the sign-in gate.
 - Session state for UI comes from `useAuthUser`/`useMember` in `src/hooks/use-auth.ts`, fed by the single auth listener in `__root.tsx`; no other auth subscribers, so header and gate never disagree.
+
+- Serialize the request-scoped QueryClient through the router’s dehydrate/hydrate hooks; real-time server data must reach the first browser render unchanged to avoid hydration mismatches.

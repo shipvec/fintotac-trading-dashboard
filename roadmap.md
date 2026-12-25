@@ -8,3 +8,5 @@
 
 - [ ] Add current market news from an attributed public feed.
 - [ ] Add interactive position-sizing and risk/reward tools.
+
+- [ ] Turn off sign-up email confirmation and update sign-up messaging.
