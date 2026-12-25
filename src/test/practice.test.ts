@@ -9,3 +9,11 @@ describe('Practice trading rules', () => {
  it('rejects orders below one cent', () => { expect(validatePracticeOrder('buy', .00000001, 100, 100, 0)).toBe('Order must be at least $0.01.'); });
 });
 it('blocks practice orders without a valid market price', () => { for (const price of [0, -1, NaN, Infinity]) expect(validatePracticeOrder('buy', 1, price, 100, 0)).toBe('A fresh market price is unavailable.'); });
+import { validateTransfer } from '@/lib/practice';
+describe('Fund and withdraw rules', () => {
+ it('allows funding within the limits', () => { expect(validateTransfer('deposit', 500, 1000)).toBeNull(); });
+ it('rejects funding below $10 or above $50,000 at a time', () => { expect(validateTransfer('deposit', 9.99, 0)).toBeTruthy(); expect(validateTransfer('deposit', 50000.01, 0)).toBeTruthy(); });
+ it('allows withdrawing the whole balance', () => { expect(validateTransfer('withdrawal', 1000, 1000)).toBeNull(); });
+ it('rejects withdrawing more than the balance', () => { expect(validateTransfer('withdrawal', 1000.01, 1000)).toBe('You can’t withdraw more than your balance.'); });
+ it('rejects zero, negative, non-numeric and sub-cent amounts', () => { for (const a of [0, -5, NaN, Infinity, 10.001]) expect(validateTransfer('deposit', a, 0)).toBeTruthy(); });
+});

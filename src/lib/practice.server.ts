@@ -34,7 +34,43 @@ export async function loadPracticeAccount(userId: string) {
     supabaseAdmin.from('practice_orders').select('id,symbol,side,quantity,price,total,created_at').eq('practice_account_id', account.id).order('created_at', { ascending: false }).order('id').limit(10),
   ]);
   if (holdings.error || orders.error) throw new Error('Your practice portfolio could not be loaded. Try again.');
-  return { cash: Number(account.cash), holdings: holdings.data.map(h => ({ symbol: h.symbol, quantity: Number(h.quantity) })), orders: orders.data.map(o => ({ ...o, quantity: Number(o.quantity), price: Number(o.price), total: Number(o.total) })) };
+  const [transfers, recentOrders, notifications, unread] = await Promise.all([
+    supabaseAdmin.from('practice_transfers').select('id,kind,amount,created_at').eq('practice_account_id', account.id).order('created_at', { ascending: false }).order('id').limit(20),
+    supabaseAdmin.from('practice_orders').select('id,symbol,side,quantity,total,created_at').eq('practice_account_id', account.id).order('created_at', { ascending: false }).order('id').limit(20),
+    supabaseAdmin.from('account_notifications').select('id,title,body,read_at,created_at').eq('practice_account_id', account.id).order('created_at', { ascending: false }).order('id').limit(20),
+    supabaseAdmin.from('account_notifications').select('id', { count: 'exact', head: true }).eq('practice_account_id', account.id).is('read_at', null),
+  ]);
+  if (transfers.error || recentOrders.error || notifications.error || unread.error) throw new Error('Your account activity could not be loaded. Try again.');
+  const transactions = [
+    ...transfers.data.map(t => ({ id: t.id, type: t.kind as 'deposit' | 'withdrawal' | 'buy' | 'sell', detail: t.kind === 'deposit' ? 'Account funded' : 'Withdrawal', amount: Number(t.amount), createdAt: t.created_at })),
+    ...recentOrders.data.map(o => ({ id: o.id, type: o.side as 'deposit' | 'withdrawal' | 'buy' | 'sell', detail: `${o.side === 'buy' ? 'Bought' : 'Sold'} ${Number(o.quantity)} ${o.symbol}`, amount: Number(o.total), createdAt: o.created_at })),
+  ].sort((a, b) => b.createdAt.localeCompare(a.createdAt)).slice(0, 20);
+  return { cash: Number(account.cash), holdings: holdings.data.map(h => ({ symbol: h.symbol, quantity: Number(h.quantity) })), orders: orders.data.map(o => ({ ...o, quantity: Number(o.quantity), price: Number(o.price), total: Number(o.total) })), transactions, notifications: notifications.data.map(n => ({ id: n.id, title: n.title, body: n.body, unread: n.read_at === null, createdAt: n.created_at })), unreadNotifications: unread.count ?? 0 };
+}
+export async function transferFunds(userId: string, transfer: { kind: 'deposit' | 'withdrawal'; amount: number; transferId: string }) {
+  const account = await findPracticeAccount(userId);
+  if (!account) return { error: 'Start your account before moving funds.' };
+  const { error } = await supabaseAdmin.rpc('execute_practice_transfer', { p_account_id: account.id, p_transfer_id: transfer.transferId, p_kind: transfer.kind, p_amount: transfer.amount });
+  if (error) {
+    if (error.message.includes('Not enough balance')) return { error: 'You can’t withdraw more than your balance.' };
+    if (error.message.includes('below minimum')) return { error: 'The amount is below the minimum.' };
+    if (error.message.includes('deposit limit')) return { error: 'The amount is above the limit for one top-up.' };
+    if (error.message.includes('Balance limit')) return { error: 'That would take your balance over the account limit.' };
+    return { error: 'The transfer could not be completed. Please try again.' };
+  }
+  return { error: null };
+}
+export async function markNotificationsRead(userId: string) {
+  const account = await findPracticeAccount(userId);
+  if (!account) return;
+  const { error } = await supabaseAdmin.from('account_notifications').update({ read_at: new Date().toISOString() }).eq('practice_account_id', account.id).is('read_at', null);
+  if (error) throw new Error('Notifications could not be updated. Try again.');
+}
+export async function listVendors() {
+  setResponseHeader('Cache-Control', 'private, no-store');
+  const { data, error } = await supabaseAdmin.from('p2p_vendors').select('id,name,payment_methods,min_amount,max_amount,contact').eq('is_active', true).order('name').order('id').limit(50);
+  if (error) throw new Error('Vendors could not be loaded. Try again.');
+  return data.map(v => ({ id: v.id, name: v.name, paymentMethods: v.payment_methods, minAmount: Number(v.min_amount), maxAmount: Number(v.max_amount), contact: v.contact }));
 }
 export async function executeOrder(userId: string, order: { symbol: string; side: 'buy' | 'sell'; quantity: number; orderId: string }, price: number) {
   const account = await findPracticeAccount(userId);

@@ -15,6 +15,13 @@
       "when": 1798203482634,
       "tag": "0001_members_profiles_contact",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1798234293065,
+      "tag": "0002_account_wallet_notifications_vendors",
+      "breakpoints": true
     }
   ]
 }

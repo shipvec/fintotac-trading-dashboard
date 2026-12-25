@@ -14,6 +14,42 @@ export type Database = {
   }
   public: {
     Tables: {
+      account_notifications: {
+        Row: {
+          body: string
+          created_at: string
+          id: string
+          practice_account_id: string
+          read_at: string | null
+          title: string
+        }
+        ComputedFields: never
+        Insert: {
+          body: string
+          created_at?: string
+          id?: string
+          practice_account_id: string
+          read_at?: string | null
+          title: string
+        }
+        Update: {
+          body?: string
+          created_at?: string
+          id?: string
+          practice_account_id?: string
+          read_at?: string | null
+          title?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "account_notifications_practice_account_id_fkey"
+            columns: ["practice_account_id"]
+            isOneToOne: false
+            referencedRelation: "practice_accounts"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       contact_submissions: {
         Row: {
           created_at: string
@@ -36,6 +72,40 @@ export type Database = {
           id?: string
           message?: string
           name?: string
+        }
+        Relationships: []
+      }
+      p2p_vendors: {
+        Row: {
+          contact: string
+          created_at: string
+          id: string
+          is_active: boolean
+          max_amount: number
+          min_amount: number
+          name: string
+          payment_methods: string
+        }
+        ComputedFields: never
+        Insert: {
+          contact: string
+          created_at?: string
+          id?: string
+          is_active?: boolean
+          max_amount: number
+          min_amount: number
+          name: string
+          payment_methods: string
+        }
+        Update: {
+          contact?: string
+          created_at?: string
+          id?: string
+          is_active?: boolean
+          max_amount?: number
+          min_amount?: number
+          name?: string
+          payment_methods?: string
         }
         Relationships: []
       }
@@ -133,6 +203,42 @@ export type Database = {
           },
         ]
       }
+      practice_transfers: {
+        Row: {
+          amount: number
+          balance_after: number
+          created_at: string
+          id: string
+          kind: string
+          practice_account_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          amount: number
+          balance_after: number
+          created_at?: string
+          id: string
+          kind: string
+          practice_account_id: string
+        }
+        Update: {
+          amount?: number
+          balance_after?: number
+          created_at?: string
+          id?: string
+          kind?: string
+          practice_account_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "practice_transfers_practice_account_id_fkey"
+            columns: ["practice_account_id"]
+            isOneToOne: false
+            referencedRelation: "practice_accounts"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       profiles: {
         Row: {
           created_at: string
@@ -165,6 +271,15 @@ export type Database = {
           p_quantity: number
           p_side: string
           p_symbol: string
+        }
+        Returns: undefined
+      }
+      execute_practice_transfer: {
+        Args: {
+          p_account_id: string
+          p_amount: number
+          p_kind: string
+          p_transfer_id: string
         }
         Returns: undefined
       }
