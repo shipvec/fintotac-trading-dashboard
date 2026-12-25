@@ -1,5 +1,5 @@
 import { queryOptions, useQuery, useQueryClient } from '@tanstack/react-query';
-import { useNavigate } from '@tanstack/react-router';
+import { useHydrated, useNavigate } from '@tanstack/react-router';
 import type { Session } from '@supabase/supabase-js';
 import { supabase } from '@/integrations/supabase/client';
 
@@ -13,8 +13,12 @@ export const authUserQuery = queryOptions({
   queryFn: async () => toAuthUser((await supabase.auth.getSession()).data.session),
   staleTime: Infinity,
 });
-export function useAuthUser() {
-  return useQuery(authUserQuery);
+// The server never knows the session, so the first client render must match it:
+// report "pending" until hydration is done, even when the session is already cached.
+export function useAuthUser(): { data: AuthUser | null | undefined; isPending: boolean } {
+  const hydrated = useHydrated();
+  const query = useQuery(authUserQuery);
+  return hydrated ? { data: query.data, isPending: query.isPending } : { data: undefined, isPending: true };
 }
 export function useMember() {
   const { data: user, isPending } = useAuthUser();
