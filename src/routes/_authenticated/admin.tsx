@@ -3,24 +3,34 @@ import { useState } from 'react';
 import { queryOptions, useMutation, useQueryClient, useSuspenseQuery } from '@tanstack/react-query';
 import { useServerFn } from '@tanstack/react-start';
 import { ArrowLeft, ShieldCheck } from 'lucide-react';
-import { getReviewQueue, decideFunding, decideWithdrawal, createVendor, toggleVendor } from '@/lib/funding.functions';
+import { z } from 'zod';
+import { getReviewQueue, decideFunding, decideWithdrawal, createVendor, toggleVendor, getAdminRecords } from '@/lib/funding.functions';
 import { formatPrice } from '@/lib/markets';
+import { adminSection, adminPage } from '@/lib/admin';
+import { AdminRecords } from '@/components/trading/admin-records';
 
 const reviewQuery = queryOptions({ queryKey: ['review-queue'], queryFn: () => getReviewQueue(), staleTime: 0 });
+const recordsQuery = (section: string, page: number) => queryOptions({ queryKey: ['admin-records', adminSection(section), adminPage(page)], queryFn: () => getAdminRecords({ data: { section: adminSection(section), page: adminPage(page) } }), staleTime: 0 });
 export const Route = createFileRoute('/_authenticated/admin')({
-  loader: ({ context }) => context.queryClient.ensureQueryData(reviewQuery),
-  head: () => ({ meta: [{ title: 'Approvals — Fintotac' }, { name: 'description', content: 'Confirm P2P payments, approve withdrawals and manage P2P vendors.' }, { name: 'robots', content: 'noindex' }, { property: 'og:title', content: 'Approvals — Fintotac' }, { property: 'og:description', content: 'Confirm P2P payments, approve withdrawals and manage P2P vendors.' }, { property: 'og:type', content: 'website' }, { name: 'twitter:card', content: 'summary' }] }),
-  errorComponent: ({ reset }) => <div className="empty-state"><h1>Approvals couldn’t load</h1><p>Check your connection and try again.</p><button onClick={reset}>Try again</button></div>,
+  validateSearch: z.object({ section: z.string().default('members').catch('members'), page: z.number().default(1).catch(1) }),
+  loaderDeps: ({ search }) => ({ section: search.section, page: search.page }),
+  loader: async ({ context, deps }) => { await Promise.all([context.queryClient.ensureQueryData(reviewQuery), context.queryClient.ensureQueryData(recordsQuery(deps.section, deps.page))]); },
+  head: () => ({ meta: [{ title: 'Admin — Fintotac' }, { name: 'description', content: 'Manage members, transactions, contact messages, balances, approvals and P2P vendors.' }, { name: 'robots', content: 'noindex' }, { property: 'og:title', content: 'Admin — Fintotac' }, { property: 'og:description', content: 'Manage members, transactions, contact messages, balances, approvals and P2P vendors.' }, { property: 'og:type', content: 'website' }, { name: 'twitter:card', content: 'summary' }] }),
+  errorComponent: ({ reset }) => <div className="empty-state"><h1>Admin couldn’t load</h1><p>Check your connection and try again.</p><button onClick={reset}>Try again</button></div>,
   notFoundComponent: () => <div className="empty-state"><h1>Page not found</h1><Link to="/dashboard">Back to dashboard</Link></div>,
   component: Approvals,
 });
 const when = (iso: string) => new Date(iso).toLocaleString('en-US', { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' });
 function Approvals() {
   const { data } = useSuspenseQuery(reviewQuery);
+  const search = Route.useSearch();
+  const section = adminSection(search.section);
+  const page = adminPage(search.page);
+  const { data: records } = useSuspenseQuery(recordsQuery(section, page));
   const queryClient = useQueryClient();
   const [notice, setNotice] = useState('');
   const [vendor, setVendor] = useState({ name: '', paymentMethods: '', minAmount: '10', maxAmount: '1000', contact: '' });
-  const refresh = async (result: { error: string | null }) => { setNotice(result.error ?? 'Saved.'); await Promise.all([queryClient.invalidateQueries({ queryKey: ['review-queue'] }), queryClient.invalidateQueries({ queryKey: ['p2p-vendors'] })]); };
+  const refresh = async (result: { error: string | null }) => { setNotice(result.error ?? 'Saved.'); await Promise.all([queryClient.invalidateQueries({ queryKey: ['review-queue'] }), queryClient.invalidateQueries({ queryKey: ['p2p-vendors'] }), queryClient.invalidateQueries({ queryKey: ['admin-records'] }), queryClient.invalidateQueries({ queryKey: ['practice-account'] })]); };
   const fail = () => setNotice('That didn’t go through. Please try again.');
   const funding = useMutation({ mutationFn: useServerFn(decideFunding), onSuccess: refresh, onError: fail });
   const withdrawal = useMutation({ mutationFn: useServerFn(decideWithdrawal), onSuccess: refresh, onError: fail });
@@ -28,8 +38,11 @@ function Approvals() {
   const addVendor = useMutation({ mutationFn: saveVendor, onSuccess: async result => { if (!result.error) setVendor({ name: '', paymentMethods: '', minAmount: '10', maxAmount: '1000', contact: '' }); await refresh(result); }, onError: () => setNotice('Check the vendor details: amounts must be between $10 and $50,000.') });
   const toggle = useMutation({ mutationFn: useServerFn(toggleVendor), onSuccess: refresh, onError: fail });
   const busy = funding.isPending || withdrawal.isPending || toggle.isPending;
-  if (!data.allowed) return <div className="empty-state"><ShieldCheck size={26}/><h1>This page is for approvers</h1><p>Your account can’t confirm payments or approve withdrawals.</p><Link to="/dashboard">Back to dashboard</Link></div>;
-  return <div className="approvals"><Link to="/dashboard" className="approvals-back"><ArrowLeft size={14}/>Dashboard</Link><h1>Approvals</h1><p className="approvals-lead">Confirm a P2P payment only after you have seen the money arrive. Mark a withdrawal paid only after you have sent it.</p>
+  if (!data.allowed || !records.allowed) return <div className="empty-state"><ShieldCheck size={26}/><h1>This page is for admins</h1><p>Your account can’t view member records or manage balances and approvals.</p><Link to="/dashboard">Back to dashboard</Link></div>;
+  return <div className="approvals admin-dashboard"><Link to="/dashboard" className="approvals-back"><ArrowLeft size={14}/>Dashboard</Link><h1>Admin</h1><p className="approvals-lead">Member management, account activity and payment reviews.</p>
+    <nav className="admin-tabs" aria-label="Admin sections">{[['members', 'Members'], ['transactions', 'All transactions'], ['messages', 'Contact messages']].map(([key, label]) => <Link key={key} to="/admin" search={{ section: key ?? 'members', page: 1 }} className={section === key ? 'active' : ''}>{label}</Link>)}<a href="#admin-approvals">Approvals & vendors</a></nav>
+    <section className="panel"><h2>{section === 'members' ? 'Members' : section === 'transactions' ? 'All transactions' : 'Contact messages'} <span className="count-badge">{records.total}</span></h2><AdminRecords key={section + page} data={records} section={section}/><div className="admin-pagination"><span>Page {page} · {records.total} records</span>{page > 1 && <Link to="/admin" search={{ section, page: page - 1 }}>Previous</Link>}{page * 25 < records.total && <Link to="/admin" search={{ section, page: page + 1 }}>Next</Link>}</div></section>
+    <h2 id="admin-approvals">Approvals & vendors</h2><p className="approvals-lead">Confirm a P2P payment only after you have seen the money arrive. Mark a withdrawal paid only after you have sent it.</p>
     {notice && <p className="practice-feedback positive" role="status">{notice}</p>}
     <section className="panel"><h2>P2P payments to confirm <span className="count-badge">{data.funding.length}</span></h2>{data.funding.length ? <ul className="review-list">{data.funding.map(f => <li key={f.id}><div><b>{f.member} · ${formatPrice(f.amount)}</b><span>{f.vendor} · reference: {f.reference}</span><time dateTime={f.createdAt}>{when(f.createdAt)}</time></div><div className="review-actions"><button className="primary-button" disabled={busy} onClick={() => funding.mutate({ data: { id: f.id, approve: true } })}>Confirm</button><button className="account-secondary" disabled={busy} onClick={() => funding.mutate({ data: { id: f.id, approve: false } })}>Reject</button></div></li>)}</ul> : <p className="account-empty">Nothing waiting.</p>}</section>
     <section className="panel"><h2>Withdrawals to pay <span className="count-badge">{data.withdrawals.length}</span></h2>{data.withdrawals.length ? <ul className="review-list">{data.withdrawals.map(w => <li key={w.id}><div><b>{w.member} · ${formatPrice(w.amount)}</b><span className="review-details">{w.details}</span><time dateTime={w.createdAt}>{when(w.createdAt)}</time></div><div className="review-actions"><button className="primary-button" disabled={busy} onClick={() => withdrawal.mutate({ data: { id: w.id, paid: true } })}>Mark paid</button><button className="account-secondary" disabled={busy} onClick={() => withdrawal.mutate({ data: { id: w.id, paid: false } })}>Reject and return</button></div></li>)}</ul> : <p className="account-empty">Nothing waiting.</p>}</section>

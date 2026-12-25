@@ -39,3 +39,4 @@ use the editor.
 - Session state for UI comes from `useAuthUser`/`useMember` in `src/hooks/use-auth.ts`, fed by the single auth listener in `__root.tsx`; no other auth subscribers, so header and gate never disagree.
 
 - Serialize the request-scoped QueryClient through the router’s dehydrate/hydrate hooks; real-time server data must reach the first browser render unchanged to avoid hydration mismatches.
+- Admin balance adjustments use `adjust_member_balance` with account locking and an idempotency reference, and record actor, reason and before/after balances; never use direct balance updates or treat adjustments as external payments.

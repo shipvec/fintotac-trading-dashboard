@@ -1,6 +1,7 @@
 import { createServerFn } from '@tanstack/react-start';
 import { z } from 'zod';
 import { requireSupabaseAuth } from '@/integrations/supabase/auth-middleware';
+import { adjustmentSchema } from './admin';
 
 const money = (max: number) => z.number().min(10).max(max).refine(n => Math.abs(n * 100 - Math.round(n * 100)) < .0001, 'Use dollars and cents.');
 const origin = z.string().max(200).refine(value => /^https:\/\/[a-z0-9.-]+$/i.test(value) || /^http:\/\/localhost(:\d+)?$/.test(value), 'Invalid origin');
@@ -66,4 +67,19 @@ export const toggleVendor = createServerFn({ method: 'POST' }).middleware([requi
     if (!(await isApprover(context))) return { error: 'You are not allowed to do that.' };
     const { setVendorActive } = await import('./funding.server');
     return setVendorActive(data.id, data.active);
+  });
+
+export const getAdminRecords = createServerFn({ method: 'GET' }).middleware([requireSupabaseAuth])
+  .inputValidator(z.object({ section: z.enum(['members', 'transactions', 'messages']), page: z.number().int().min(1).max(1000000) }))
+  .handler(async ({ data, context }) => {
+    if (!(await isApprover(context))) return { allowed: false as const };
+    const { loadAdminRecords } = await import('./admin.server');
+    return { allowed: true as const, ...(await loadAdminRecords(data.section, data.page)) };
+  });
+export const adjustMemberBalance = createServerFn({ method: 'POST' }).middleware([requireSupabaseAuth])
+  .inputValidator(adjustmentSchema)
+  .handler(async ({ data, context }) => {
+    if (!(await isApprover(context))) return { error: 'You are not allowed to adjust balances.' };
+    const { adjustBalance } = await import('./admin.server');
+    return adjustBalance(context.userId, data);
   });

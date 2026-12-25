@@ -23,3 +23,6 @@
 - [ ] Going live: owner completes the steps in the Payments tab; card payments are test-only until then. Any balances credited by test payments must be cleared before launch.
 - [ ] Not browser-tested: approvals page as an approver, P2P funding with a real vendor. Payment confirmation was tested by delivering the signed confirmation locally; the hosted preview receives it only after this change is saved.
 - [ ] Owner to confirm licensing for holding customer funds in their country.
+
+- [x] Expand admin with paged members, transactions, contact messages and audited balance adjustments; validation tests and ordinary-member browser access checks pass.
+- [ ] Assign admin access to fintotexsup@gmail.com after it signs up (no account with that email exists yet); then browser-check the admin-only lists and an adjustment using approved test data. Temporary test-admin creation was declined.
