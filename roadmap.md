@@ -8,5 +8,7 @@
 - [x] Turn off sign-up email confirmation and update sign-up messaging; verify live Auth settings.
 - [x] Identify the account still blocked: created before auto-confirm was enabled; add clear sign-up recovery link.
 - [ ] Stock quotes wait on a separate market-data connection (key request declined); show unavailable meanwhile.
-- [ ] Verify signed-in dashboard and practice orders in browser: temporary test-member approval was interrupted. Unit tests cover quote safeguards.
+- [x] Dashboard account area: balance, fund account, withdraw, transactions, notifications, P2P vendor list (simulated money; owner adds vendors).
+- [ ] Fund/withdraw and orders through the dashboard screens are not browser-tested: the temporary test member was declined. Rules are covered by unit tests and a database self-check.
+- [ ] P2P vendor list is empty until the owner provides vendors to add.
 - [ ] Earlier unconfirmed account: user must use original confirmation link or try sign-up again with the same email; no credential or confirmation bypass.
