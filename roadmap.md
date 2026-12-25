@@ -19,10 +19,11 @@
 - [ ] P2P vendor list is empty until the owner provides vendors to add.
 - [ ] Earlier unconfirmed account: user must use original confirmation link or try sign-up again with the same email; no credential or confirmation bypass.
 - [x] Real-money accounts: card funding (test mode), P2P funding requests, withdrawal requests, approvals page, $0 starting balance, real-money wording, simulated balances cleared.
-- [ ] Approver account: owner will send the email of a different account after it signs up; grant it the approval role then. Until then nobody can confirm P2P payments, approve withdrawals or add vendors.
+- [x] Assign the admin/approver role to the owner’s confirmed account, fintotexsup@gmail.com.
 - [ ] Going live: owner completes the steps in the Payments tab; card payments are test-only until then. Any balances credited by test payments must be cleared before launch.
 - [ ] Not browser-tested: approvals page as an approver, P2P funding with a real vendor. Payment confirmation was tested by delivering the signed confirmation locally; the hosted preview receives it only after this change is saved.
 - [ ] Owner to confirm licensing for holding customer funds in their country.
 
 - [x] Expand admin with paged members, transactions, contact messages and audited balance adjustments; validation tests and ordinary-member browser access checks pass.
-- [ ] Assign admin access to fintotexsup@gmail.com after it signs up (no account with that email exists yet); then browser-check the admin-only lists and an adjustment using approved test data. Temporary test-admin creation was declined.
+- [x] Assign and verify admin access for fintotexsup@gmail.com after sign-up.
+- [ ] Browser-check the admin-only lists and an adjustment using an authorized admin session and approved test data; neither is available in this session.
