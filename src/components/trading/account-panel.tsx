@@ -72,7 +72,7 @@ export function AccountPanel({ onOpenNotifications, justFunded = false }: { onOp
   const { data: vendors } = useSuspenseQuery(vendorsQuery);
   const queryClient = useQueryClient();
   const [sheet, setSheet] = useState<Sheet>(null);
-  const [method, setMethod] = useState<'card' | 'p2p' | 'wallet'>('card');
+  const [method, setMethod] = useState<'card' | 'p2p' | 'wallet'>('p2p');
   const [amount, setAmount] = useState('');
   const [vendorId, setVendorId] = useState('');
   const [reference, setReference] = useState('');
@@ -125,7 +125,7 @@ export function AccountPanel({ onOpenNotifications, justFunded = false }: { onOp
       <Dialog open={sheet !== null} onOpenChange={next => { if (!next) setSheet(null); }}><DialogContent className="resource-dialog transfer-dialog"><DialogTitle>{sheet === 'withdraw' ? 'Withdraw' : 'Fund account'}</DialogTitle><DialogDescription>{sheet === 'withdraw' ? `Request a payout from your balance. Available: $${formatPrice(account.cash)}. The amount is set aside now and paid out after review.` : '\n'}</DialogDescription>
         {sheet === 'fund' && payAmount !== null ? <>{error ? <p className="practice-feedback negative" role="alert">{error}</p> : <CardCheckout amount={payAmount} onError={setError}/>}<button type="button" className="account-secondary" onClick={() => { setPayAmount(null); setError(''); }}>Change amount</button></> :
         <form className="transfer-form" onSubmit={e => { e.preventDefault(); submit(); }}>
-          {sheet === 'fund' && <div className="practice-side flex-wrap" role="group" aria-label="Funding method"><button type="button" aria-pressed={method === 'card'} className={method === 'card' ? 'selected' : ''} onClick={() => { setMethod('card'); setError(''); }}><CreditCard size={13}/> Card</button><button type="button" aria-pressed={method === 'p2p'} className={method === 'p2p' ? 'selected' : ''} onClick={() => { setMethod('p2p'); setError(''); }}><Users size={13}/> P2P vendor</button><button type="button" aria-pressed={method === 'wallet'} className={method === 'wallet' ? 'selected' : ''} onClick={() => { setMethod('wallet'); setError(''); }}><Wallet size={13}/> Crypto wallet</button></div>}
+          {sheet === 'fund' && <div className="practice-side flex-wrap" role="group" aria-label="Funding method"><button type="button" aria-pressed={method === 'p2p'} className={method === 'p2p' ? 'selected' : ''} onClick={() => { setMethod('p2p'); setError(''); }}><Users size={13}/> P2P vendor</button><button type="button" aria-pressed={method === 'wallet'} className={method === 'wallet' ? 'selected' : ''} onClick={() => { setMethod('wallet'); setError(''); }}><Wallet size={13}/> Crypto wallet</button></div>}
           {sheet === 'fund' && method === 'wallet' && <div className="account-empty" role="status">
             <h3>{'\n'}</h3><p>{'\n'}</p>
             <p>{'\n'}</p>
