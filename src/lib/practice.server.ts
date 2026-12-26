@@ -1,5 +1,6 @@
 import { getCookie, setResponseHeader } from '@tanstack/react-start/server';
 import { supabaseAdmin } from '@/integrations/supabase/client.server';
+import { toVerificationStatus } from './verification';
 const COOKIE = 'fintotac-practice-v1';
 async function hashToken(token: string) {
   const bytes = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(token));
@@ -79,4 +80,10 @@ export async function executeOrder(userId: string, order: { symbol: string; side
     return { error: 'The order could not be placed. Please try again.' };
   }
   return { error: null };
+}
+export async function loadVerification(userId: string) {
+  setResponseHeader('Cache-Control', 'private, no-store');
+  const { data, error } = await supabaseAdmin.from('member_verifications').select('status').eq('user_id', userId).maybeSingle();
+  if (error) throw new Error('Your verification status could not be loaded. Try again.');
+  return { status: toVerificationStatus(data?.status) };
 }

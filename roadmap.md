@@ -30,3 +30,6 @@
 
 - [x] Fix Admin page failing to load for the admin account (records lookup could not read member emails); members, transactions and messages lists browser-checked as the admin.
 - [ ] Not browser-tested: saving a balance adjustment, and approving a P2P payment or withdrawal, as the admin.
+- [x] Member verification status: admin sets it per member on the Admin members list; member sees it beside Account on the dashboard and is notified on change.
+- [x] Only verified members can request a withdrawal (owner chose "Block withdrawals"); trading and funding stay open to everyone. Browser-checked as an unverified member.
+- [ ] Not browser-tested: changing a member's verification status on the Admin page (needs the admin account signed in to the preview), and a verified member withdrawing.

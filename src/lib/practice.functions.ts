@@ -32,3 +32,7 @@ export const getP2pVendors = createServerFn({ method: 'GET' }).middleware([requi
   const { listVendors } = await import('./practice.server');
   return listVendors();
 });
+export const getVerification = createServerFn({ method: 'GET' }).middleware([requireSupabaseAuth]).handler(async ({ context }) => {
+  const { loadVerification } = await import('./practice.server');
+  return loadVerification(context.userId);
+});

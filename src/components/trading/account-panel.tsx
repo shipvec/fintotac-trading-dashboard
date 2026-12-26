@@ -2,9 +2,10 @@ import { useCallback, useEffect, useState } from 'react';
 import { useMutation, useQueryClient, useSuspenseQuery, queryOptions } from '@tanstack/react-query';
 import { useServerFn } from '@tanstack/react-start';
 import { EmbeddedCheckoutProvider, EmbeddedCheckout } from '@stripe/react-stripe-js';
-import { Landmark, ArrowDownToLine, ArrowUpFromLine, Bell, Users, ReceiptText, ArrowUpRight, CreditCard, Clock, Wallet, Copy, Check } from 'lucide-react';
+import { Landmark, ArrowDownToLine, ArrowUpFromLine, Bell, Users, ReceiptText, ArrowUpRight, CreditCard, Clock, Wallet, Copy, Check, BadgeCheck, ShieldAlert } from 'lucide-react';
 import { Dialog, DialogContent, DialogTitle, DialogDescription } from '@/components/ui/dialog';
-import { getP2pVendors, startPracticeAccount } from '@/lib/practice.functions';
+import { getP2pVendors, startPracticeAccount, getVerification } from '@/lib/practice.functions';
+import { verificationLabel, canWithdraw, WITHDRAWAL_BLOCKED } from '@/lib/verification';
 import { createFundingCheckout, submitP2pFunding, submitWithdrawal } from '@/lib/funding.functions';
 import { MIN_TRANSFER, MAX_DEPOSIT, validateTransfer, transactionLabel } from '@/lib/practice';
 import { validateFundingAmount } from '@/lib/funding';
@@ -13,6 +14,7 @@ import { formatPrice } from '@/lib/markets';
 import { practiceQuery } from './practice-panel';
 
 export const vendorsQuery = queryOptions({ queryKey: ['p2p-vendors'], queryFn: () => getP2pVendors(), staleTime: 60_000 });
+export const verificationQuery = queryOptions({ queryKey: ['verification'], queryFn: () => getVerification(), staleTime: 0 });
 const when = (iso: string) => new Date(iso).toLocaleString('en-US', { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' });
 
 export function PaymentTestModeBanner() {
@@ -70,6 +72,7 @@ type Sheet = 'fund' | 'withdraw' | null;
 export function AccountPanel({ onOpenNotifications, justFunded = false }: { onOpenNotifications: () => void; justFunded?: boolean }) {
   const { data: account } = useSuspenseQuery(practiceQuery);
   const { data: vendors } = useSuspenseQuery(vendorsQuery);
+  const { data: verification } = useSuspenseQuery(verificationQuery);
   const queryClient = useQueryClient();
   const [sheet, setSheet] = useState<Sheet>(null);
   const [method, setMethod] = useState<'card' | 'p2p' | 'wallet'>('p2p');
@@ -90,7 +93,7 @@ export function AccountPanel({ onOpenNotifications, justFunded = false }: { onOp
   const startMutation = useMutation({ mutationFn: start, onSuccess: refresh, onError: () => setMessage('We couldn’t open your account. Please try again.') });
   const p2pMutation = useMutation({ mutationFn: p2p, onSuccess: async result => { if (result.error) { setError(result.error); return; } await done('Funding request sent. Your balance changes once the payment is confirmed.'); }, onError: () => setError('The request didn’t go through. Please try again.') });
   const withdrawMutation = useMutation({ mutationFn: withdraw, onSuccess: async result => { if (result.error) { setError(result.error); return; } await done('Withdrawal requested. The amount is set aside until it is reviewed and paid out.'); }, onError: () => setError('The request didn’t go through. Please try again.') });
-  const open = (next: Sheet) => { setSheet(next); setAmount(''); setReference(''); setDetails(''); setVendorId(vendors[0]?.id ?? ''); setPayAmount(null); setError(''); setMessage(''); };
+  const open = (next: Sheet) => { if (next === 'withdraw' && !canWithdraw(verification.status)) { setSheet(null); setMessage(WITHDRAWAL_BLOCKED); return; } setSheet(next); setAmount(''); setReference(''); setDetails(''); setVendorId(vendors[0]?.id ?? ''); setPayAmount(null); setError(''); setMessage(''); };
   const unread = account?.unreadNotifications ?? 0;
   const busy = p2pMutation.isPending || withdrawMutation.isPending;
   const vendor = vendors.find(v => v.id === vendorId);
@@ -112,7 +115,7 @@ export function AccountPanel({ onOpenNotifications, justFunded = false }: { onOp
     setError(''); p2pMutation.mutate({ data: { vendorId: vendor.id, amount: value, reference: reference.trim() } });
   };
   return <section className="panel account-panel" id="account" aria-label="Account">
-    <div className="practice-heading"><div><h2><Landmark size={19}/>Account</h2><p>Your balance, funding, withdrawals and activity.</p></div><button className="account-bell" onClick={onOpenNotifications}><Bell size={15}/>Notifications{unread > 0 && <span data-testid="unread-count">{unread}</span>}</button></div>
+    <div className="practice-heading"><div><h2><Landmark size={19}/>Account<span className={`verify-badge ${verification.status}`} data-testid="verification-status">{verification.status === 'verified' ? <BadgeCheck size={12}/> : <ShieldAlert size={12}/>}{verificationLabel(verification.status)}</span></h2><p>Your balance, funding, withdrawals and activity.</p></div><button className="account-bell" onClick={onOpenNotifications}><Bell size={15}/>Notifications{unread > 0 && <span data-testid="unread-count">{unread}</span>}</button></div>
     {!account ? <div className="practice-intro"><div><strong>$0.00</strong><p>Open your account to fund it, withdraw and see your transactions.</p></div><button className="primary-button" disabled={startMutation.isPending} onClick={() => startMutation.mutate({})}>{startMutation.isPending ? 'Opening…' : 'Open account'}<ArrowUpRight size={16}/></button></div> : <>
       <div className="account-top"><div className="account-balance"><span>Account balance</span><strong data-testid="account-balance">${formatPrice(account.cash)}</strong><small>Available to trade or withdraw</small></div><div className="account-actions"><button className="primary-button" onClick={() => open('fund')}><ArrowDownToLine size={15}/>Fund account</button><button className="account-secondary" onClick={() => open('withdraw')}><ArrowUpFromLine size={15}/>Withdraw</button><a className="account-secondary" href="#p2p-vendors"><Users size={15}/>Get a P2P vendor</a></div></div>
       {message && <p className="practice-feedback positive" role="status">{message}</p>}

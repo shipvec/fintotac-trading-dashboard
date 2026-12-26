@@ -2,6 +2,7 @@ import { createServerFn } from '@tanstack/react-start';
 import { z } from 'zod';
 import { requireSupabaseAuth } from '@/integrations/supabase/auth-middleware';
 import { adjustmentSchema } from './admin';
+import { verificationSchema } from './verification';
 
 const money = (max: number) => z.number().min(10).max(max).refine(n => Math.abs(n * 100 - Math.round(n * 100)) < .0001, 'Use dollars and cents.');
 const origin = z.string().max(200).refine(value => /^https:\/\/[a-z0-9.-]+$/i.test(value) || /^http:\/\/localhost(:\d+)?$/.test(value), 'Invalid origin');
@@ -82,4 +83,11 @@ export const adjustMemberBalance = createServerFn({ method: 'POST' }).middleware
     if (!(await isApprover(context))) return { error: 'You are not allowed to adjust balances.' };
     const { adjustBalance } = await import('./admin.server');
     return adjustBalance(context.userId, data);
+  });
+export const setMemberVerification = createServerFn({ method: 'POST' }).middleware([requireSupabaseAuth])
+  .inputValidator(verificationSchema)
+  .handler(async ({ data, context }) => {
+    if (!(await isApprover(context))) return { error: 'You are not allowed to change verification.' };
+    const { setVerification } = await import('./admin.server');
+    return setVerification(context.userId, data);
   });

@@ -3,6 +3,7 @@ import { findPracticeAccount } from './practice.server';
 import { createStripeClient, getStripeErrorMessage } from './stripe.server';
 import type { StripeEnv } from './stripe.server';
 import { sessionPaysRequest } from './funding';
+import { WITHDRAWAL_BLOCKED } from './verification';
 
 // The server, never the browser, decides which payment environment may credit balances:
 // test payments count only until live payments are switched on.
@@ -99,7 +100,7 @@ export async function requestWithdrawal(userId: string, input: { amount: number;
   const account = await findPracticeAccount(userId);
   if (!account) return { error: 'Open your account before withdrawing.' };
   const { error } = await supabaseAdmin.rpc('request_withdrawal', { p_account_id: account.id, p_request_id: input.requestId, p_amount: input.amount, p_details: input.details });
-  if (error) return { error: error.message.includes('Not enough balance') ? 'You can’t withdraw more than your balance.' : 'The withdrawal request could not be sent. Please try again.' };
+  if (error) return { error: error.message.includes('Member not verified') ? WITHDRAWAL_BLOCKED : error.message.includes('Not enough balance') ? 'You can’t withdraw more than your balance.' : 'The withdrawal request could not be sent. Please try again.' };
   return { error: null };
 }
 

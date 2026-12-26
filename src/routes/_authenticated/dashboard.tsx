@@ -2,7 +2,7 @@ import { createFileRoute, Link } from '@tanstack/react-router';
 import { useState } from 'react';
 import { useMutation, useQueryClient, useSuspenseQuery } from '@tanstack/react-query';
 import { useServerFn } from '@tanstack/react-start';
-import { AccountPanel, NotificationList, PaymentTestModeBanner, vendorsQuery } from '@/components/trading/account-panel';
+import { AccountPanel, NotificationList, PaymentTestModeBanner, vendorsQuery, verificationQuery } from '@/components/trading/account-panel';
 import { markNotificationsRead } from '@/lib/practice.functions';
 import { PracticePanel, practiceQuery } from '@/components/trading/practice-panel';
 import { LayoutDashboard, ChartNoAxesCombined, Star, BookOpen, ArrowUpRight, ArrowDownRight, ChevronDown, ChevronRight, Search, Bell, SlidersHorizontal, Maximize2, CircleHelp, ArrowRight, Globe2, X, CandlestickChart, ChartLine, Menu, Activity, ShieldCheck, Landmark } from 'lucide-react';
@@ -19,7 +19,7 @@ type SearchState = { asset?: string; period?: string; category?: string; q?: str
 export const Route = createFileRoute('/_authenticated/dashboard')({
   validateSearch: (s: Record<string, unknown>): SearchState => ({ ...(typeof s['asset'] === 'string' ? { asset: s['asset'] } : {}), ...(typeof s['period'] === 'string' ? { period: s['period'] } : {}), ...(typeof s['category'] === 'string' ? { category: s['category'] } : {}), ...(typeof s['q'] === 'string' ? { q: s['q'] } : {}), ...(typeof s['chart'] === 'string' ? { chart: s['chart'] } : {}), ...(typeof s['funded'] === 'string' ? { funded: s['funded'] } : {}) }),
   loaderDeps: ({ search }) => ({ asset: search.asset ?? 'BTC', period: search.period ?? '1H' }),
-  loader: async ({ context, deps }) => { await Promise.all([context.queryClient.ensureQueryData(practiceQuery), context.queryClient.ensureQueryData(vendorsQuery), context.queryClient.ensureQueryData(marketQuotesQuery), context.queryClient.ensureQueryData(marketCandlesQuery(deps.asset, deps.period))]); },
+  loader: async ({ context, deps }) => { await Promise.all([context.queryClient.ensureQueryData(practiceQuery), context.queryClient.ensureQueryData(vendorsQuery), context.queryClient.ensureQueryData(verificationQuery), context.queryClient.ensureQueryData(marketQuotesQuery), context.queryClient.ensureQueryData(marketCandlesQuery(deps.asset, deps.period))]); },
   head: () => ({ meta: [{ title: 'Dashboard — Fintotac' }, { name: 'description', content: 'Your Fintotac dashboard: interactive charts, your watchlist, and funding, withdrawals and trading.' }, { name: 'robots', content: 'noindex' }, { property: 'og:title', content: 'Dashboard — Fintotac' }, { property: 'og:description', content: 'Interactive charts, your watchlist, your account and trading.' }, { property: 'og:type', content: 'website' }, { name: 'twitter:card', content: 'summary_large_image' }] }),
   errorComponent: ({ reset }) => <div className="empty-state"><h1>Your workspace couldn’t load</h1><p>Check your connection and try again.</p><button onClick={reset}>Try again</button></div>,
   notFoundComponent: () => <div className="empty-state"><h1>Market page not found</h1><Link to="/dashboard">Return to overview</Link></div>,

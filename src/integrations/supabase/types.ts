@@ -175,6 +175,36 @@ export type Database = {
           },
         ]
       }
+      member_verifications: {
+        Row: {
+          status: string
+          updated_at: string
+          updated_by: string | null
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          status?: string
+          updated_at?: string
+          updated_by?: string | null
+          user_id: string
+        }
+        Update: {
+          status?: string
+          updated_at?: string
+          updated_by?: string | null
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "member_verifications_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: true
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       p2p_vendors: {
         Row: {
           contact: string
@@ -472,6 +502,10 @@ export type Database = {
       }
       resolve_withdrawal: {
         Args: { p_paid: boolean; p_request_id: string }
+        Returns: boolean
+      }
+      set_member_verification: {
+        Args: { p_admin_id: string; p_status: string; p_user_id: string }
         Returns: boolean
       }
     }
