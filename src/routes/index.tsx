@@ -25,9 +25,9 @@ function HomePage() {
   return <SiteShell>
     <section className="home-hero">
       <div className="home-hero-copy">
-        <div className="site-eyebrow"><span/>CHARTS · WATCHLIST · PRACTICE TRADING</div>
+        <div className="site-eyebrow"><span/>CHARTS · WATCHLIST ·TRADING</div>
         <h1>Your edge in the markets<span>.</span></h1>
-        <p>See what’s moving on clear, interactive charts, then practice buying and selling with $100,000 in simulated money.</p>
+        <p>{'\n'}</p>
         <div className="home-hero-actions">
           {user ? <Link to="/dashboard" className="site-button large">Open your dashboard<ArrowRight size={18}/></Link> : <><Link to="/signup" className="site-button large">Create free account<ArrowRight size={18}/></Link><Link to="/login" className="site-button large ghost">Log in</Link></>}
         </div>
