@@ -13,6 +13,7 @@ import { getStripe, getStripeEnvironment, paymentsTokenState } from '@/lib/strip
 import { formatPrice } from '@/lib/markets';
 import { practiceQuery } from './practice-panel';
 import { VendorPicture } from './vendor-picture';
+import { VendorChatButton, VendorChatDialog, chatUnreadQuery } from './vendor-chat';
 
 export const vendorsQuery = queryOptions({ queryKey: ['p2p-vendors'], queryFn: () => getP2pVendors(), staleTime: 60_000 });
 export const verificationQuery = queryOptions({ queryKey: ['verification'], queryFn: () => getVerification(), staleTime: 0 });
@@ -74,6 +75,8 @@ export function AccountPanel({ onOpenNotifications, justFunded = false }: { onOp
   const { data: account } = useSuspenseQuery(practiceQuery);
   const { data: vendors } = useSuspenseQuery(vendorsQuery);
   const { data: verification } = useSuspenseQuery(verificationQuery);
+  const { data: unreadChats } = useSuspenseQuery(chatUnreadQuery);
+  const [chatVendorId, setChatVendorId] = useState<string | null>(null);
   const queryClient = useQueryClient();
   const [sheet, setSheet] = useState<Sheet>(null);
   const [method, setMethod] = useState<'card' | 'p2p' | 'wallet'>('p2p');
@@ -124,8 +127,9 @@ export function AccountPanel({ onOpenNotifications, justFunded = false }: { onOp
         <div className="account-block"><h3><ReceiptText size={15}/>Transactions <span>Latest 20</span></h3>
           {account.pending.length > 0 && <ul className="transaction-list pending-list" aria-label="Waiting for review">{account.pending.map(p => <li key={p.id}><div><b><Clock size={11}/>{p.kind === 'funding' ? 'P2P funding awaiting confirmation' : 'Withdrawal awaiting payout'}</b><time dateTime={p.createdAt}>{when(p.createdAt)}</time></div><strong>${formatPrice(p.amount)}</strong></li>)}</ul>}
           {account.transactions.length ? <ul className="transaction-list">{account.transactions.map(t => <li key={t.id}><div><b>{transactionLabel(t.detail)}</b><time dateTime={t.createdAt}>{when(t.createdAt)}</time></div><strong className={t.type === 'deposit' || t.type === 'sell' ? 'positive' : 'negative'}>{t.type === 'deposit' || t.type === 'sell' ? '+' : '−'}${formatPrice(t.amount)}</strong></li>)}</ul> : account.pending.length === 0 && <p className="account-empty">No transactions yet. Fund your account or place a trade to see it here.</p>}</div>
-        <div className="account-block" id="p2p-vendors"><h3><Users size={15}/>P2P vendors</h3>{vendors.length ? <ul className="vendor-list">{vendors.map(v => <li key={v.id}><div className="vendor-summary"><VendorPicture url={v.pictureUrl} name={v.name}/><div className="vendor-details"><b>{v.name}</b><span>{v.paymentMethods}</span><span>${formatPrice(v.minAmount)} – ${formatPrice(v.maxAmount)}</span></div></div><span className="vendor-contact">{v.contact}</span></li>)}</ul> : <p className="account-empty">No P2P vendors are listed yet. Approved vendors will appear here with their payment methods, limits and contact details.</p>}</div>
+        <div className="account-block" id="p2p-vendors"><h3><Users size={15}/>P2P vendors</h3>{vendors.length ? <ul className="vendor-list">{vendors.map(v => <li key={v.id}><div className="vendor-summary"><VendorPicture url={v.pictureUrl} name={v.name}/><div className="vendor-details"><b>{v.name}</b><span>{v.paymentMethods}</span><span>${formatPrice(v.minAmount)} – ${formatPrice(v.maxAmount)}</span></div></div><div className="vendor-side"><span className="vendor-contact">{v.contact}</span><VendorChatButton vendor={v} unread={unreadChats.includes(v.id) && chatVendorId !== v.id} onOpen={() => setChatVendorId(v.id)}/></div></li>)}</ul> : <p className="account-empty">No P2P vendors are listed yet. Approved vendors will appear here with their payment methods, limits and contact details, and you can chat with them.</p>}</div>
       </div>
+      <VendorChatDialog vendor={vendors.find(v => v.id === chatVendorId) ?? null} onClose={() => setChatVendorId(null)}/>
       <Dialog open={sheet !== null} onOpenChange={next => { if (!next) setSheet(null); }}><DialogContent className="resource-dialog transfer-dialog"><DialogTitle>{sheet === 'withdraw' ? 'Withdraw' : 'Fund account'}</DialogTitle><DialogDescription>{sheet === 'withdraw' ? `Request a payout from your balance. Available: $${formatPrice(account.cash)}. The amount is set aside now and paid out after review.` : '\n'}</DialogDescription>
         {sheet === 'fund' && payAmount !== null ? <>{error ? <p className="practice-feedback negative" role="alert">{error}</p> : <CardCheckout amount={payAmount} onError={setError}/>}<button type="button" className="account-secondary" onClick={() => { setPayAmount(null); setError(''); }}>Change amount</button></> :
         <form className="transfer-form" onSubmit={e => { e.preventDefault(); submit(); }}>

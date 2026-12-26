@@ -78,6 +78,13 @@
       "when": 1798246782384,
       "tag": "0010_admin_vendor_picture_cleanup",
       "breakpoints": true
+    },
+    {
+      "idx": 11,
+      "version": "7",
+      "when": 1798247480986,
+      "tag": "0011_vendor_chats",
+      "breakpoints": true
     }
   ]
 }

@@ -9,6 +9,7 @@ import { formatPrice } from '@/lib/markets';
 import { adminSection, adminPage } from '@/lib/admin';
 import { AdminRecords } from '@/components/trading/admin-records';
 import { VendorPicture } from '@/components/trading/vendor-picture';
+import { AdminChats, adminChatsQuery } from '@/components/trading/vendor-chat';
 import { useAuthUser } from '@/hooks/use-auth';
 import { supabase } from '@/integrations/supabase/client';
 import { makeVendorPicturePath, VENDOR_PICTURE_ACCEPT, VENDOR_PICTURE_BUCKET, vendorPictureError } from '@/lib/vendor-pictures';
@@ -18,8 +19,8 @@ const recordsQuery = (section: string, page: number) => queryOptions({ queryKey:
 export const Route = createFileRoute('/_authenticated/admin')({
   validateSearch: z.object({ section: z.string().default('members').catch('members'), page: z.number().default(1).catch(1) }),
   loaderDeps: ({ search }) => ({ section: search.section, page: search.page }),
-  loader: async ({ context, deps }) => { await Promise.all([context.queryClient.ensureQueryData(reviewQuery), context.queryClient.ensureQueryData(recordsQuery(deps.section, deps.page))]); },
-  head: () => ({ meta: [{ title: 'Admin — Fintotac' }, { name: 'description', content: 'Manage members, transactions, contact messages, balances, approvals and P2P vendors.' }, { name: 'robots', content: 'noindex' }, { property: 'og:title', content: 'Admin — Fintotac' }, { property: 'og:description', content: 'Manage members, transactions, contact messages, balances, approvals and P2P vendors.' }, { property: 'og:type', content: 'website' }, { name: 'twitter:card', content: 'summary' }] }),
+  loader: async ({ context, deps }) => { await Promise.all([context.queryClient.ensureQueryData(reviewQuery), context.queryClient.ensureQueryData(adminChatsQuery), context.queryClient.ensureQueryData(recordsQuery(deps.section, deps.page))]); },
+  head: () => ({ meta: [{ title: 'Admin — Fintotac' }, { name: 'description', content: 'Manage members, transactions, contact messages, balances, approvals, P2P vendors and vendor chats.' }, { name: 'robots', content: 'noindex' }, { property: 'og:title', content: 'Admin — Fintotac' }, { property: 'og:description', content: 'Manage members, transactions, contact messages, balances, approvals, P2P vendors and vendor chats.' }, { property: 'og:type', content: 'website' }, { name: 'twitter:card', content: 'summary' }] }),
   errorComponent: ({ reset }) => <div className="empty-state"><h1>Admin couldn’t load</h1><p>Check your connection and try again.</p><button onClick={reset}>Try again</button></div>,
   notFoundComponent: () => <div className="empty-state"><h1>Page not found</h1><Link to="/dashboard">Back to dashboard</Link></div>,
   component: Approvals,
@@ -70,10 +71,11 @@ function Approvals() {
   };
   const toggle = useMutation({ mutationFn: useServerFn(toggleVendor), onSuccess: refresh, onError: fail });
   const busy = funding.isPending || withdrawal.isPending || toggle.isPending;
-  if (!data.allowed || !records.allowed) return <div className="empty-state"><ShieldCheck size={26}/><h1>This page is for admins</h1><p>Your account can’t view member records or manage balances and approvals.</p><Link to="/dashboard">Back to dashboard</Link></div>;
+  if (!data.allowed || !records.allowed) return <div className="empty-state"><ShieldCheck size={26}/><h1>This page is for admins</h1><p>Your account can’t view member records or manage balances, chats and approvals.</p><Link to="/dashboard">Back to dashboard</Link></div>;
   return <div className="approvals admin-dashboard"><Link to="/dashboard" className="approvals-back"><ArrowLeft size={14}/>Dashboard</Link><h1>Admin</h1><p className="approvals-lead">Member management, account activity and payment reviews.</p>
-    <nav className="admin-tabs" aria-label="Admin sections">{[['members', 'Members'], ['transactions', 'All transactions'], ['messages', 'Contact messages']].map(([key, label]) => <Link key={key} to="/admin" search={{ section: key ?? 'members', page: 1 }} className={section === key ? 'active' : ''}>{label}</Link>)}<a href="#admin-approvals">Approvals & vendors</a></nav>
+    <nav className="admin-tabs" aria-label="Admin sections">{[['members', 'Members'], ['transactions', 'All transactions'], ['messages', 'Contact messages']].map(([key, label]) => <Link key={key} to="/admin" search={{ section: key ?? 'members', page: 1 }} className={section === key ? 'active' : ''}>{label}</Link>)}<a href="#admin-chats">P2P chats</a><a href="#admin-approvals">Approvals & vendors</a></nav>
     <section className="panel"><h2>{section === 'members' ? 'Members' : section === 'transactions' ? 'All transactions' : 'Contact messages'} <span className="count-badge">{records.total}</span></h2><AdminRecords key={section + page} data={records} section={section}/><div className="admin-pagination"><span>Page {page} · {records.total} records</span>{page > 1 && <Link to="/admin" search={{ section, page: page - 1 }}>Previous</Link>}{page * 25 < records.total && <Link to="/admin" search={{ section, page: page + 1 }}>Next</Link>}</div></section>
+    <AdminChats/>
     <h2 id="admin-approvals">Approvals & vendors</h2><p className="approvals-lead">Confirm a P2P payment only after you have seen the money arrive. Mark a withdrawal paid only after you have sent it.</p>
     {notice && <p className="practice-feedback positive" role="status">{notice}</p>}
     <section className="panel"><h2>P2P payments to confirm <span className="count-badge">{data.funding.length}</span></h2>{data.funding.length ? <ul className="review-list">{data.funding.map(f => <li key={f.id}><div><b>{f.member} · ${formatPrice(f.amount)}</b><span>{f.vendor} · reference: {f.reference}</span><time dateTime={f.createdAt}>{when(f.createdAt)}</time></div><div className="review-actions"><button className="primary-button" disabled={busy} onClick={() => funding.mutate({ data: { id: f.id, approve: true } })}>Confirm</button><button className="account-secondary" disabled={busy} onClick={() => funding.mutate({ data: { id: f.id, approve: false } })}>Reject</button></div></li>)}</ul> : <p className="account-empty">Nothing waiting.</p>}</section>

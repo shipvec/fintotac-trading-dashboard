@@ -413,6 +413,87 @@ export type Database = {
         }
         Relationships: []
       }
+      vendor_chat_messages: {
+        Row: {
+          body: string
+          chat_id: string
+          created_at: string
+          id: string
+          picture_path: string | null
+          sender: string
+          sender_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          body?: string
+          chat_id: string
+          created_at?: string
+          id: string
+          picture_path?: string | null
+          sender: string
+          sender_id: string
+        }
+        Update: {
+          body?: string
+          chat_id?: string
+          created_at?: string
+          id?: string
+          picture_path?: string | null
+          sender?: string
+          sender_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "vendor_chat_messages_chat_id_fkey"
+            columns: ["chat_id"]
+            isOneToOne: false
+            referencedRelation: "vendor_chats"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      vendor_chats: {
+        Row: {
+          admin_unread: boolean
+          created_at: string
+          id: string
+          last_message_at: string
+          last_preview: string
+          member_unread: boolean
+          user_id: string
+          vendor_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          admin_unread?: boolean
+          created_at?: string
+          id?: string
+          last_message_at?: string
+          last_preview?: string
+          member_unread?: boolean
+          user_id: string
+          vendor_id: string
+        }
+        Update: {
+          admin_unread?: boolean
+          created_at?: string
+          id?: string
+          last_message_at?: string
+          last_preview?: string
+          member_unread?: boolean
+          user_id?: string
+          vendor_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "vendor_chats_vendor_id_fkey"
+            columns: ["vendor_id"]
+            isOneToOne: false
+            referencedRelation: "p2p_vendors"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       withdrawal_requests: {
         Row: {
           amount: number
@@ -505,6 +586,18 @@ export type Database = {
       }
       resolve_withdrawal: {
         Args: { p_paid: boolean; p_request_id: string }
+        Returns: boolean
+      }
+      send_vendor_chat_message: {
+        Args: {
+          p_body: string
+          p_message_id: string
+          p_picture_path: string
+          p_sender: string
+          p_sender_id: string
+          p_user_id: string
+          p_vendor_id: string
+        }
         Returns: boolean
       }
       set_member_verification: {
