@@ -6,6 +6,7 @@ import { adjustmentSchema } from '@/lib/admin';
 import type { AdminMember } from '@/lib/admin';
 import type { getAdminRecords } from '@/lib/funding.functions';
 import { formatPrice } from '@/lib/markets';
+import { transactionLabel } from '@/lib/practice';
 import { Dialog, DialogContent, DialogTitle, DialogDescription } from '@/components/ui/dialog';
 
 type Records = Extract<Awaited<ReturnType<typeof getAdminRecords>>, { allowed: true }>;
@@ -31,7 +32,7 @@ export function AdminRecords({ data, section }: { data: Records; section: 'membe
   return <>
     {notice && <p role="status" className="practice-feedback">{notice}</p>}
     {section === 'members' && <ul className="review-list">{data.members.map(m => <li key={m.id}><div><b>{m.name}</b><span>{m.email ?? 'No email'}</span><span>Joined {date(m.joined)}</span></div><div className="review-actions"><b>${formatPrice(m.balance)}</b><button className="account-secondary" disabled={!m.account_id} aria-label={`Adjust balance for ${m.email ?? m.name}`} onClick={() => open(m)}>Adjust balance</button>{!m.account_id && <span>Account not opened</span>}</div></li>)}</ul>}
-    {section === 'transactions' && <ul className="review-list">{data.transactions.map(t => <li key={`${t.kind}-${t.id}`}><div><b>{t.member} · {t.email ?? 'No email'}</b><span>{t.kind} · {t.status}</span><span className="review-details">{t.detail}</span><time dateTime={t.created_at}>{date(t.created_at)}</time></div><b>${formatPrice(t.amount)}</b></li>)}</ul>}
+    {section === 'transactions' && <ul className="review-list">{data.transactions.map(t => <li key={`${t.kind}-${t.id}`}><div><b>{t.member} · {t.email ?? 'No email'}</b><span>{t.kind} · {t.status}</span><span className="review-details">{transactionLabel(t.detail)}</span><time dateTime={t.created_at}>{date(t.created_at)}</time></div><b>${formatPrice(t.amount)}</b></li>)}</ul>}
     {section === 'messages' && <ul className="review-list">{data.messages.map(m => <li key={m.id}><div><b>{m.name} · {m.email}</b><p className="admin-message">{m.message}</p><time dateTime={m.created_at}>{date(m.created_at)}</time><a className="approvals-back" href={`mailto:${m.email}`}>Reply by email</a></div></li>)}</ul>}
     {data.total === 0 && <p className="account-empty">No {section} yet.</p>}
     <Dialog open={!!member} onOpenChange={value => { if (!value && !save.isPending) setMember(null); }}><DialogContent className="trading-dialog"><DialogTitle>Adjust member balance</DialogTitle><DialogDescription>This changes the member’s USD balance, not an external payment. The admin, reason and before-and-after balances are recorded.</DialogDescription>

@@ -6,7 +6,7 @@ import { Landmark, ArrowDownToLine, ArrowUpFromLine, Bell, Users, ReceiptText, A
 import { Dialog, DialogContent, DialogTitle, DialogDescription } from '@/components/ui/dialog';
 import { getP2pVendors, startPracticeAccount } from '@/lib/practice.functions';
 import { createFundingCheckout, submitP2pFunding, submitWithdrawal } from '@/lib/funding.functions';
-import { MIN_TRANSFER, MAX_DEPOSIT, validateTransfer } from '@/lib/practice';
+import { MIN_TRANSFER, MAX_DEPOSIT, validateTransfer, transactionLabel } from '@/lib/practice';
 import { validateFundingAmount } from '@/lib/funding';
 import { getStripe, getStripeEnvironment, paymentsTokenState } from '@/lib/stripe';
 import { formatPrice } from '@/lib/markets';
@@ -119,7 +119,7 @@ export function AccountPanel({ onOpenNotifications, justFunded = false }: { onOp
       <div className="account-grid">
         <div className="account-block"><h3><ReceiptText size={15}/>Transactions <span>Latest 20</span></h3>
           {account.pending.length > 0 && <ul className="transaction-list pending-list" aria-label="Waiting for review">{account.pending.map(p => <li key={p.id}><div><b><Clock size={11}/>{p.kind === 'funding' ? 'P2P funding awaiting confirmation' : 'Withdrawal awaiting payout'}</b><time dateTime={p.createdAt}>{when(p.createdAt)}</time></div><strong>${formatPrice(p.amount)}</strong></li>)}</ul>}
-          {account.transactions.length ? <ul className="transaction-list">{account.transactions.map(t => <li key={t.id}><div><b>{t.detail}</b><time dateTime={t.createdAt}>{when(t.createdAt)}</time></div><strong className={t.type === 'deposit' || t.type === 'sell' ? 'positive' : 'negative'}>{t.type === 'deposit' || t.type === 'sell' ? '+' : '−'}${formatPrice(t.amount)}</strong></li>)}</ul> : account.pending.length === 0 && <p className="account-empty">No transactions yet. Fund your account or place a trade to see it here.</p>}</div>
+          {account.transactions.length ? <ul className="transaction-list">{account.transactions.map(t => <li key={t.id}><div><b>{transactionLabel(t.detail)}</b><time dateTime={t.createdAt}>{when(t.createdAt)}</time></div><strong className={t.type === 'deposit' || t.type === 'sell' ? 'positive' : 'negative'}>{t.type === 'deposit' || t.type === 'sell' ? '+' : '−'}${formatPrice(t.amount)}</strong></li>)}</ul> : account.pending.length === 0 && <p className="account-empty">No transactions yet. Fund your account or place a trade to see it here.</p>}</div>
         <div className="account-block" id="p2p-vendors"><h3><Users size={15}/>P2P vendors</h3>{vendors.length ? <ul className="vendor-list">{vendors.map(v => <li key={v.id}><div><b>{v.name}</b><span>{v.paymentMethods}</span><span>${formatPrice(v.minAmount)} – ${formatPrice(v.maxAmount)}</span></div><span className="vendor-contact">{v.contact}</span></li>)}</ul> : <p className="account-empty">No P2P vendors are listed yet. Approved vendors will appear here with their payment methods, limits and contact details.</p>}</div>
       </div>
       <Dialog open={sheet !== null} onOpenChange={next => { if (!next) setSheet(null); }}><DialogContent className="resource-dialog transfer-dialog"><DialogTitle>{sheet === 'withdraw' ? 'Withdraw' : 'Fund account'}</DialogTitle><DialogDescription>{sheet === 'withdraw' ? `Request a payout from your balance. Available: $${formatPrice(account.cash)}. The amount is set aside now and paid out after review.` : '\n'}</DialogDescription>

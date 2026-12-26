@@ -1,4 +1,7 @@
 export const STARTING_CASH = 0;
+export function transactionLabel(detail: string): string {
+  return detail.replace(/^Admin adjustment: /, '');
+}
 export function validatePracticeOrder(side: 'buy' | 'sell', quantity: number, price: number, cash: number, held: number): string | null {
   if (!Number.isFinite(quantity) || quantity <= 0 || quantity > 1000000 || Math.abs(quantity * 1e8 - Math.round(quantity * 1e8)) > .001) return 'Enter a positive quantity with up to 8 decimal places.';
   if (!Number.isFinite(price) || price <= 0) return 'A fresh market price is unavailable.';

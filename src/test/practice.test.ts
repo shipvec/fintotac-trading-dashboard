@@ -1,5 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import { validatePracticeOrder } from '@/lib/practice';
+import { validatePracticeOrder, transactionLabel } from '@/lib/practice';
+describe('Transaction labels', () => {
+ it('shows only the entered adjustment message', () => { expect(transactionLabel('Admin adjustment: progress')).toBe('progress'); });
+ it('preserves other transaction messages', () => { expect(transactionLabel('Bought BTC')).toBe('Bought BTC'); });
+ it('preserves the entered message verbatim', () => { expect(transactionLabel('Admin adjustment:   Payment: received')).toBe('  Payment: received'); });
+});
 describe('Order rules', () => {
  it('allows buying with enough balance', () => { expect(validatePracticeOrder('buy', 1, 100, 100, 0)).toBeNull(); });
  it('rejects spending more than the balance', () => { expect(validatePracticeOrder('buy', 2, 100, 100, 0)).toBe('Not enough balance.'); });
