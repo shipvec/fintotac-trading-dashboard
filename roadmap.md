@@ -33,3 +33,4 @@
 - [x] Member verification status: admin sets it per member on the Admin members list; member sees it beside Account on the dashboard and is notified on change.
 - [x] Only verified members can request a withdrawal (owner chose "Block withdrawals"); trading and funding stay open to everyone. Browser-checked as an unverified member.
 - [ ] Not browser-tested: changing a member's verification status on the Admin page (needs the admin account signed in to the preview), and a verified member withdrawing.
+- [x] Add optional admin-uploaded P2P vendor pictures; browser-checked validation, upload, Admin display and member dashboard display with temporary data removed.

@@ -215,6 +215,7 @@ export type Database = {
           min_amount: number
           name: string
           payment_methods: string
+          picture_path: string | null
         }
         ComputedFields: never
         Insert: {
@@ -226,6 +227,7 @@ export type Database = {
           min_amount: number
           name: string
           payment_methods: string
+          picture_path?: string | null
         }
         Update: {
           contact?: string
@@ -236,6 +238,7 @@ export type Database = {
           min_amount?: number
           name?: string
           payment_methods?: string
+          picture_path?: string | null
         }
         Relationships: []
       }

@@ -1,6 +1,7 @@
 import { getCookie, setResponseHeader } from '@tanstack/react-start/server';
 import { supabaseAdmin } from '@/integrations/supabase/client.server';
 import { toVerificationStatus } from './verification';
+import { signVendorPictures } from './vendor-pictures.server';
 const COOKIE = 'fintotac-practice-v1';
 async function hashToken(token: string) {
   const bytes = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(token));
@@ -65,9 +66,10 @@ export async function markNotificationsRead(userId: string) {
 }
 export async function listVendors() {
   setResponseHeader('Cache-Control', 'private, no-store');
-  const { data, error } = await supabaseAdmin.from('p2p_vendors').select('id,name,payment_methods,min_amount,max_amount,contact').eq('is_active', true).order('name').order('id').limit(50);
+  const { data, error } = await supabaseAdmin.from('p2p_vendors').select('id,name,payment_methods,min_amount,max_amount,contact,picture_path').eq('is_active', true).order('name').order('id').limit(50);
   if (error) throw new Error('Vendors could not be loaded. Try again.');
-  return data.map(v => ({ id: v.id, name: v.name, paymentMethods: v.payment_methods, minAmount: Number(v.min_amount), maxAmount: Number(v.max_amount), contact: v.contact }));
+  const pictured = await signVendorPictures(data);
+  return pictured.map(v => ({ id: v.id, name: v.name, paymentMethods: v.payment_methods, minAmount: Number(v.min_amount), maxAmount: Number(v.max_amount), contact: v.contact, pictureUrl: v.pictureUrl }));
 }
 export async function executeOrder(userId: string, order: { symbol: string; side: 'buy' | 'sell'; quantity: number; orderId: string }, price: number) {
   const account = await findPracticeAccount(userId);

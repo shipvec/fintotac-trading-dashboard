@@ -64,6 +64,20 @@
       "when": 1798246106870,
       "tag": "0008_withdrawals_require_verified_member",
       "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1798246623919,
+      "tag": "0009_vendor_pictures",
+      "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "7",
+      "when": 1798246782384,
+      "tag": "0010_admin_vendor_picture_cleanup",
+      "breakpoints": true
     }
   ]
 }

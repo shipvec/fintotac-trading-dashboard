@@ -3,6 +3,7 @@ import { z } from 'zod';
 import { requireSupabaseAuth } from '@/integrations/supabase/auth-middleware';
 import { adjustmentSchema } from './admin';
 import { verificationSchema } from './verification';
+import { vendorPicturePathSchema } from './vendor-pictures';
 
 const money = (max: number) => z.number().min(10).max(max).refine(n => Math.abs(n * 100 - Math.round(n * 100)) < .0001, 'Use dollars and cents.');
 const origin = z.string().max(200).refine(value => /^https:\/\/[a-z0-9.-]+$/i.test(value) || /^http:\/\/localhost(:\d+)?$/.test(value), 'Invalid origin');
@@ -55,12 +56,12 @@ export const decideWithdrawal = createServerFn({ method: 'POST' }).middleware([r
     return reviewWithdrawal(data.id, data.paid);
   });
 export const createVendor = createServerFn({ method: 'POST' }).middleware([requireSupabaseAuth])
-  .inputValidator(z.object({ name: z.string().trim().min(1).max(80), paymentMethods: z.string().trim().min(1).max(200), minAmount: z.number().min(10).max(50000), maxAmount: z.number().min(10).max(50000), contact: z.string().trim().min(1).max(200) }))
+  .inputValidator(z.object({ name: z.string().trim().min(1).max(80), paymentMethods: z.string().trim().min(1).max(200), minAmount: z.number().min(10).max(50000), maxAmount: z.number().min(10).max(50000), contact: z.string().trim().min(1).max(200), picturePath: vendorPicturePathSchema.nullable() }))
   .handler(async ({ data, context }) => {
     if (!(await isApprover(context))) return { error: 'You are not allowed to do that.' };
     if (data.maxAmount < data.minAmount) return { error: 'The maximum must be at least the minimum.' };
     const { addVendor } = await import('./funding.server');
-    return addVendor(data);
+    return addVendor(context.userId, data);
   });
 export const toggleVendor = createServerFn({ method: 'POST' }).middleware([requireSupabaseAuth])
   .inputValidator(z.object({ id: z.string().uuid(), active: z.boolean() }))

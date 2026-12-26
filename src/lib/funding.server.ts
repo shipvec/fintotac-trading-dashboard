@@ -4,6 +4,8 @@ import { createStripeClient, getStripeErrorMessage } from './stripe.server';
 import type { StripeEnv } from './stripe.server';
 import { sessionPaysRequest } from './funding';
 import { WITHDRAWAL_BLOCKED } from './verification';
+import { signVendorPictures } from './vendor-pictures.server';
+import { vendorPictureBelongsTo } from './vendor-pictures';
 
 // The server, never the browser, decides which payment environment may credit balances:
 // test payments count only until live payments are switched on.
@@ -118,14 +120,15 @@ export async function loadReviewQueue() {
   const [funding, withdrawals, vendors] = await Promise.all([
     supabaseAdmin.from('funding_requests').select('id,practice_account_id,amount,reference,vendor_id,created_at').eq('method', 'p2p').eq('status', 'pending').order('created_at').order('id').limit(100),
     supabaseAdmin.from('withdrawal_requests').select('id,practice_account_id,amount,payout_details,created_at').eq('status', 'pending').order('created_at').order('id').limit(100),
-    supabaseAdmin.from('p2p_vendors').select('id,name,payment_methods,min_amount,max_amount,contact,is_active').order('name').order('id').limit(200),
+    supabaseAdmin.from('p2p_vendors').select('id,name,payment_methods,min_amount,max_amount,contact,is_active,picture_path').order('name').order('id').limit(200),
   ]);
   if (funding.error || withdrawals.error || vendors.error) throw new Error('The review queue could not be loaded. Try again.');
+  const picturedVendors = await signVendorPictures(vendors.data);
   const names = await memberNames([...new Set([...funding.data, ...withdrawals.data].map(r => r.practice_account_id))]);
   return {
     funding: funding.data.map(f => ({ id: f.id, member: names.get(f.practice_account_id) ?? 'Member', amount: Number(f.amount), reference: f.reference ?? '', vendor: vendors.data.find(v => v.id === f.vendor_id)?.name ?? 'Unknown vendor', createdAt: f.created_at })),
     withdrawals: withdrawals.data.map(w => ({ id: w.id, member: names.get(w.practice_account_id) ?? 'Member', amount: Number(w.amount), details: w.payout_details, createdAt: w.created_at })),
-    vendors: vendors.data.map(v => ({ id: v.id, name: v.name, paymentMethods: v.payment_methods, minAmount: Number(v.min_amount), maxAmount: Number(v.max_amount), contact: v.contact, active: v.is_active })),
+    vendors: picturedVendors.map(v => ({ id: v.id, name: v.name, paymentMethods: v.payment_methods, minAmount: Number(v.min_amount), maxAmount: Number(v.max_amount), contact: v.contact, active: v.is_active, pictureUrl: v.pictureUrl })),
   };
 }
 export async function reviewFunding(id: string, approve: boolean) {
@@ -140,8 +143,9 @@ export async function reviewWithdrawal(id: string, paid: boolean) {
   if (error) return { error: 'The request could not be updated. Please try again.' };
   return { error: data ? null : 'That request was already handled.' };
 }
-export async function addVendor(v: { name: string; paymentMethods: string; minAmount: number; maxAmount: number; contact: string }) {
-  const { error } = await supabaseAdmin.from('p2p_vendors').insert({ name: v.name, payment_methods: v.paymentMethods, min_amount: v.minAmount, max_amount: v.maxAmount, contact: v.contact });
+export async function addVendor(userId: string, v: { name: string; paymentMethods: string; minAmount: number; maxAmount: number; contact: string; picturePath: string | null }) {
+  if (v.picturePath && !vendorPictureBelongsTo(v.picturePath, userId)) return { error: 'The picture does not belong to your admin uploads. Choose it again.' };
+  const { error } = await supabaseAdmin.from('p2p_vendors').insert({ name: v.name, payment_methods: v.paymentMethods, min_amount: v.minAmount, max_amount: v.maxAmount, contact: v.contact, picture_path: v.picturePath });
   return { error: error ? 'The vendor could not be saved. Check the details and try again.' : null };
 }
 export async function setVendorActive(id: string, active: boolean) {
