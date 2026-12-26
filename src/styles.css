@@ -351,3 +351,159 @@ textarea.transfer-text { resize: vertical; }
 .admin-chat-pane { min-width: 0; display: flex; flex-direction: column; gap: 8px; }
 .admin-chat-pane h3 { font-size: 13px; font-weight: 550; }
 @media(max-width:760px) { .admin-chat-grid { grid-template-columns: minmax(0,1fr); } .admin-chat-list { max-height: 240px; } }
+
+/* Fluid layouts: preserve content and keep scrolling inside tables and chats. */
+.site, .app-layout, .main-area, .site-main, .approvals { min-width: 0; }
+.nav-backdrop { display: none; }
+.site-main > *, .main-area main > *, .approvals > *, .site-card,
+.home-hero-copy, .contact-grid > *, .about-story > *, .tools-workbench > *,
+.practice-grid > *, .summary-card, .watch-asset { min-width: 0; }
+.site-card, .site-footer, .page-footer, .review-list, .transaction-list,
+.vendor-details, .chat-header, .admin-chat-list, .admin-chat-pane { overflow-wrap: anywhere; }
+.site-footer-note > span:last-child { align-items: flex-start; }
+.site-footer-note svg, .page-footer svg, .site-eyebrow > span { flex-shrink: 0; }
+.site-eyebrow { line-height: 1.6; }
+.site-menu-toggle { min-width: 44px; min-height: 44px; justify-content: center; align-items: center; }
+.site-nav.open { max-height: calc(100dvh - 68px); overflow-y: auto; overscroll-behavior: contain; }
+.profile-button { max-width: 220px; }
+.profile-button > span:not(.avatar) { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.avatar, .icon-button, .account-bell, .chat-send { flex-shrink: 0; }
+.welcome > div, .practice-heading > div, .asset-heading > div { min-width: 0; }
+.eyebrow { line-height: 1.6; overflow-wrap: anywhere; }
+.practice-heading { gap: 12px; }
+.practice-heading h2 { flex-wrap: wrap; }
+.table-scroll { max-width: 100%; overscroll-behavior-x: contain; }
+.price-details, .ohlc, .chart-price, .chart-footer { flex-wrap: wrap; }
+.resource-dialog, .trading-dialog, .expanded-chart, .lesson-dialog {
+  width: min(520px, calc(100vw - 32px)); max-height: calc(100dvh - 32px);
+  overflow-y: auto; overscroll-behavior: contain;
+}
+.expanded-chart { width: min(1100px, calc(100vw - 32px)); }
+.lesson-dialog { width: min(660px, calc(100vw - 32px)); }
+[role="dialog"] > h2 { padding-right: 36px; }
+[role="dialog"] > button:last-child { min-width: 44px; min-height: 44px; display: grid; place-items: center; top: 8px; right: 8px; }
+.chat-header { padding-right: 40px; }
+.chat-dialog { overflow: hidden; }
+.chat-dialog .chat-thread { overflow-y: auto; }
+.chat-messages { flex-shrink: 1; overscroll-behavior: contain; }
+.chat-bubble { flex-shrink: 0; }
+.chat-composer { flex-shrink: 0; }
+.chat-composer textarea { width: 100%; }
+.admin-chat-list button { min-width: 0; }
+.admin-chat-preview { max-width: 100%; }
+.review-actions { flex-wrap: wrap; }
+.review-list li > div:first-child { max-width: 100%; }
+.summary-card { height: auto; min-height: 139px; }
+.summary-bottom { height: auto; min-height: 33px; line-height: 1.6; }
+
+@media (min-width: 821px) and (max-width: 1100px) {
+  .site-header-inner { gap: 18px; }
+  .site-nav > a { padding-inline: 10px; }
+  .site-greeting { max-width: 110px; }
+}
+@media (min-width: 651px) and (max-width: 1000px) {
+  .chart-watch-grid { grid-template-columns: minmax(0,1fr); }
+  .watchlist-rows { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 0 16px; }
+  .watchlist-insight { display: none; }
+  .practice-grid { grid-template-columns: minmax(0,1fr); }
+  .practice-holdings { border-left: 0; padding-left: 0; padding-top: 20px; border-top: 1px solid var(--border); }
+  .topbar-actions { gap: 12px; }
+  .global-search { width: clamp(140px, 20vw, 200px); }
+  .summary-grid { gap: 12px; }
+  .summary-value { flex-wrap: wrap; font-size: 22px; }
+}
+@media (max-width: 650px) {
+  .site-button, .site-link-button, .primary-button, .account-secondary,
+  .account-bell, .practice-submit, .practice-side button, .category-tabs button,
+  .period-buttons button, .chart-tools button, .icon-button,
+  .mobile-toggle, .notification-button, .admin-tabs a { min-height: 44px; }
+  .chart-tools button, .icon-button, .mobile-toggle, .notification-button { min-width: 44px; display: inline-grid; place-items: center; }
+  .notification-button { display: inline-grid; }
+  .topbar { height: auto; min-height: 76px; padding: 12px 16px; gap: 10px; flex-wrap: wrap; }
+  .topbar-actions { margin-left: auto; gap: 8px; }
+  .global-search { width: clamp(110px, 32vw, 180px); min-height: 44px; }
+  .sidebar.mobile-open { top: 0; height: 100dvh; padding-top: 24px; overflow-y: auto; z-index: 50; }
+  .sidebar.mobile-open nav { margin-top: 22px; }
+  .sidebar .nav-item { min-height: 44px; }
+  .nav-backdrop { display: block; position: fixed; inset: 0; z-index: 45; background: color-mix(in oklch, var(--background) 72%, transparent); backdrop-filter: blur(3px); }
+  .sidebar.mobile-open .sidebar-tip { margin-top: 24px; }
+  .practice-heading { display: grid; grid-template-columns: minmax(0,1fr); padding: 17px 15px; }
+  .account-bell { justify-self: start; }
+  .practice-intro, .practice-form-top { flex-wrap: wrap; }
+  .summary-grid { grid-template-columns: minmax(0,1fr); }
+  .summary-card { min-height: 110px; }
+  .summary-value { font-size: 26px; }
+  .summary-value > span { font-size: 18px; }
+  .watchlist-rows { grid-template-columns: minmax(0,1fr); }
+  .watchlist-row { padding: 14px 10px; }
+  .watch-asset > b, .watch-price > b { font-size: 12px; }
+  .watch-asset > span, .watch-price .change { font-size: 10px; }
+  .chart-toolbar { flex-wrap: wrap; gap: 8px; }
+  .period-buttons { justify-content: space-between; width: 100%; }
+  .chart-tools { margin-left: auto; }
+  .market-panel-title { flex-wrap: wrap; gap: 12px; }
+  .practice-balance { grid-template-columns: minmax(0,1fr); }
+  .practice-balance > div:last-child { display: flex; }
+  .practice-history > div { flex-wrap: wrap; gap: 10px; }
+  .transaction-list li { align-items: flex-start; }
+  .vendor-list li { display: grid; grid-template-columns: minmax(0,1fr); }
+  .vendor-side { align-items: flex-start; }
+  .vendor-contact { text-align: left; }
+  .approvals { padding: 24px 16px 40px; }
+  .approvals .panel { padding: 16px; }
+  .review-list li > div:first-child { flex-basis: 100%; }
+  .admin-tabs { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); }
+  .admin-tabs a { display: flex; align-items: center; justify-content: center; text-align: center; padding: 10px; }
+  .chat-dialog { padding: 20px 16px; }
+  .chat-bubble { max-width: 90%; }
+  .chat-send { padding-inline: 10px; min-height: 44px; }
+  .chat-icon-button { width: 44px; height: 44px; }
+  .chat-composer { gap: 6px; }
+  .chat-composer textarea { font-size: 16px; min-height: 44px; }
+  .chat-messages { height: min(42dvh,420px); padding: 10px; }
+  .resource-dialog, .trading-dialog, .expanded-chart { padding: 20px 16px; }
+  .site-form input, .site-form textarea, .transfer-text, .quantity-input input,
+  .transfer-form select, .global-search input, .table-search input { font-size: 16px; }
+}
+@media (max-width: 380px) {
+  .home-hero h1, .page-hero h1 { font-size: 34px; letter-spacing: -1.2px; }
+  .home-hero-actions { flex-direction: column; }
+  .home-hero-actions .site-button { width: 100%; }
+  .market-strip, .glossary-grid, .tool-input-grid { grid-template-columns: minmax(0,1fr); }
+  .home-chart-head { flex-wrap: wrap; }
+  .site-card { padding: 20px; }
+  .site-footer-inner, .site-footer-note { padding-inline: 18px; }
+  .category-tabs button { padding-inline: 8px; }
+  .practice-side button { padding-inline: 18px; }
+  .vendor-picture-preview { grid-template-columns: auto minmax(0,1fr); }
+  .vendor-picture-preview > button { grid-column: 1 / -1; justify-self: start; }
+}
+@media (max-height: 600px) and (max-width: 950px) {
+  .chat-messages { height: 30dvh; }
+  .chat-dialog { gap: 8px; }
+  .sidebar-tip { display: none !important; }
+}
+
+/* Opening sequence: one quiet entrance, no loading gate or looping motion. */
+@keyframes opening-rise {
+  from { opacity: 0; transform: translateY(18px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes opening-chart {
+  from { opacity: 0; transform: translateY(22px) scale(.98); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+@keyframes opening-line {
+  from { transform: scaleX(0); opacity: 0; }
+  to { transform: scaleX(1); opacity: 1; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .site-main > .page-hero, .auth-card, .home-hero-copy,
+  .main-area main > .welcome, .approvals > h1 { animation: opening-rise .65s cubic-bezier(.22,1,.36,1) both; }
+  .home-hero-chart { animation: opening-chart .85s .12s cubic-bezier(.22,1,.36,1) both; }
+  .site-main > .site-section:nth-child(2), .main-area main > .account-panel { animation: opening-rise .7s .16s cubic-bezier(.22,1,.36,1) both; }
+  .main-area main > .summary-grid { animation: opening-rise .7s .24s cubic-bezier(.22,1,.36,1) both; }
+  .main-area main > .chart-watch-grid { animation: opening-rise .7s .32s cubic-bezier(.22,1,.36,1) both; }
+  .home-hero-chart { position: relative; }
+  .home-hero-chart::before { content: ''; position: absolute; inset: 0 0 auto; height: 2px; background: var(--brand-gradient); transform-origin: left; animation: opening-line .9s .25s cubic-bezier(.22,1,.36,1) both; pointer-events: none; }
+}

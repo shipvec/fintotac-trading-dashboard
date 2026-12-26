@@ -36,3 +36,6 @@
 - [x] Add optional admin-uploaded P2P vendor pictures; browser-checked validation, upload, Admin display and member dashboard display with temporary data removed.
 - [x] P2P vendor chat: members chat with any vendor (text and pictures, earlier messages load on request); admins read and answer every chat on Admin. Member side browser-checked; test data removed.
 - [ ] Not browser-tested: the Admin chat list and replying there (needs the admin account signed in to the preview). A reply saved as the vendor did reach the member.
+
+- [x] Adapt public pages, dashboard, admin and chat layouts; browser-checked widths 320–1920, mobile menus, expanded chart and selected Admin chat.
+- [x] Add finite opening motion; browser-checked finished entrance and reduced-motion visibility.
