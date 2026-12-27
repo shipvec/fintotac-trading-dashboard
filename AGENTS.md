@@ -30,6 +30,7 @@ use the editor.
 <!-- LOVABLE:END -->
 
 ## Project architecture
+- Keep Nitro's host auto-detection and use `vercel.json` for Vercel build settings; this preserves Lovable hosting while external privileged credentials remain a separate migration requirement.
 - Use TanStack Start with the root dashboard route and reusable trading UI under `src/components/trading`; this keeps market presentation separate from routing.
 - Keep only asset metadata in `src/lib/markets.ts`; obtain quotes and OHLC from Kraken through server functions, never invent fallback prices. Practice orders fetch their own current quote server-side and fail closed when unavailable.
 - Member accounts hold real money in private Cloud tables (`practice_*` names are historical) reached only through server functions that require a signed-in member; every balance change goes through a transactional SQL function, never a direct update, so funds cannot be credited or spent twice.
