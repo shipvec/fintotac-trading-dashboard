@@ -1,6 +1,5 @@
 # Fintotac
 - [x] Add Vercel repository hosting configuration and deployment instructions; validated official configuration rules and loaded Vite config for both Lovable and Vercel environments. External deployment remains untested.
-- [ ] Full Vercel launch waits on an approved backend/credential plan for private account operations, external payments/email setup, and testing on the owner's Vercel deployment.
 - [x] Add and browser-check BTC, ETH and USDT address copy buttons, mobile display and clipboard failure guidance without changing funding availability.
 - [x] Add Crypto wallet to Fund account with a clear awaiting-setup state; no deposits or balance changes until configured.
 - [x] Validate the owner's BTC receiving address and show it as inactive setup information, not deposit instructions.
