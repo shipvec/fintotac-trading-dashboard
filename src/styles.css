@@ -508,3 +508,15 @@ textarea.transfer-text { resize: vertical; }
   .home-hero-chart { position: relative; }
   .home-hero-chart::before { content: ''; position: absolute; inset: 0 0 auto; height: 2px; background: var(--brand-gradient); transform-origin: left; animation: opening-line .9s .25s cubic-bezier(.22,1,.36,1) both; pointer-events: none; }
 }
+
+/* Robinhood-inspired chart presentation */
+.chart-shell.line-mode { padding-top: 10px; }
+.candle-svg.line-chart { min-height: 250px; }
+.line-readout { min-height: 20px; gap: 8px; font-size: 10px; }
+.line-readout>span:first-child { color: var(--foreground); font-size: 10px; font-weight: 500; }
+.line-readout>span:nth-child(2) { color: var(--muted-foreground); min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.line-readout strong { margin-left: auto; font-size: 12px; font-weight: 550; white-space: nowrap; }
+.chart-hover-dot { stroke: var(--card); stroke-width: 3; }
+.chart-shell.line-mode .chart-footer { border-top: 0; }
+.chart-price>.change.negative { background: oklch(.67 .18 18 / .08); }
+@media(max-width:650px) { .candle-svg.line-chart { min-height: 220px; } .line-readout { font-size: 8px; } .line-readout>span:first-child { font-size: 9px; } }

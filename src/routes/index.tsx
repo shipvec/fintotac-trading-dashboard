@@ -36,7 +36,7 @@ function HomePage() {
       <div className="panel home-hero-chart" aria-label="Bitcoin exchange chart">
         <div className="home-chart-head"><div><b>{bitcoin.name}</b><span>{bitcoin.symbol}/USD</span></div><div><strong>${formatQuote(bitcoin.price)}</strong><span className="preview-badge">{bitcoin.available ? 'KRAKEN · USD' : 'PRICE UNAVAILABLE'}</span></div></div>
         <MarketFeedStatus/>
-        <MarketChart market={bitcoin} period="1H" style="candles"/>
+        <MarketChart market={bitcoin} period="1H" style="line"/>
       </div>
     </section>
     <section className="site-section"><h2 className="section-title">Everything you need to find your feet</h2><p className="section-lead">One dashboard for watching markets and building confidence.</p>

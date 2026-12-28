@@ -8,6 +8,8 @@
 - [ ] Activate USDT, ETH and BTC wallet funding: receiving addresses supplied; waiting on separate ETH network confirmation and a payment-confirmation method.
 - [x] Replace sample prices across Home, dashboard, watchlist and practice trading with current exchange quotes.
 - [x] Replace generated candles and fabricated metrics; show data source, freshness and failures.
+- [ ] Robinhood-style chart redesign: implement and browser-check the clean line presentation.
+- [ ] Connect Robinhood live crypto quotes: official API requires US customer credentials; historical chart candles are not documented.
 - [x] Test pricing safeguards and verify Home automatic price refresh in the running website.
 - [x] Expand Home with beginner education, trading approaches, risk guidance and FAQs.
 - [x] Add current market news from an attributed public feed.
