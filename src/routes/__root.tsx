@@ -14,6 +14,7 @@ import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
 import { supabase } from "@/integrations/supabase/client";
 import { authUserQuery, toAuthUser } from "@/hooks/use-auth";
+import { SiteIntro } from "@/components/site/site-intro";
 
 function NotFoundComponent() {
   return (
@@ -114,6 +115,7 @@ function RootShell({ children }: { children: ReactNode }) {
         <HeadContent />
       </head>
       <body>
+        <SiteIntro />
         {children}
         <Scripts />
       </body>

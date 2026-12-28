@@ -488,7 +488,42 @@ textarea.transfer-text { resize: vertical; }
   .sidebar-tip { display: none !important; }
 }
 
-/* A finite opening sequence: content stays interactive throughout. */
+/* Full-screen brand reveal, followed by the existing page entrances. */
+.site-intro { position: fixed; inset: 0; width: 100%; height: 100%; max-width: none; max-height: none; margin: 0; padding: 24px; border: 0; overflow: hidden; color: var(--foreground); background: var(--background); }
+.site-intro[open] { display: grid; place-items: center; animation: intro-depart .6s 2s cubic-bezier(.76,0,.24,1) both; }
+.site-intro::backdrop { background: var(--background); }
+html:has(.site-intro[open]) { overflow: hidden; }
+.intro-brand { position: relative; z-index: 2; text-align: center; }
+.intro-symbol { width: 144px; height: 144px; margin: 0 auto 18px; animation: intro-symbol 1.25s cubic-bezier(.22,1,.36,1) both; }
+.intro-symbol img { width: 100%; height: 100%; object-fit: contain; filter: drop-shadow(0 0 30px color-mix(in oklab, var(--primary) 35%, transparent)); }
+.intro-wordmark { margin: 0; font-size: clamp(48px, 8vw, 80px); font-weight: 650; letter-spacing: -.065em; line-height: 1.1; animation: opening-focus .9s .35s both; }
+.intro-wordmark span { color: var(--primary); }
+.intro-tagline { margin: 20px 0 0; font-size: clamp(13px, 2vw, 16px); color: var(--muted-foreground); letter-spacing: .06em; animation: opening-rise .7s .65s both; }
+.intro-rule { width: 100px; height: 2px; margin: 32px auto 0; background: color-mix(in oklab, var(--foreground) 10%, transparent); overflow: hidden; }
+.intro-rule span { display: block; height: 100%; background: var(--brand-gradient); transform-origin: left; animation: opening-line 1.6s .2s both; }
+.intro-halo { position: absolute; width: min(900px, 150vw); aspect-ratio: 1; border-radius: 50%; background: radial-gradient(circle, color-mix(in oklab, var(--primary) 18%, transparent), color-mix(in oklab, var(--purple) 10%, transparent) 38%, transparent 68%); animation: intro-symbol 1.8s ease-out both; }
+.intro-orbit { position: absolute; width: min(600px, 110vw); aspect-ratio: 1; border: 1px solid color-mix(in oklab, var(--primary) 16%, transparent); border-radius: 50%; animation: intro-orbit 2.6s ease-out both; }
+.intro-orbit-two { width: min(840px, 145vw); border-style: dashed; border-color: color-mix(in oklab, var(--purple) 16%, transparent); animation-delay: .15s; }
+.intro-market-line { position: absolute; width: 110%; height: 40%; opacity: .2; }
+.intro-market-line path { stroke: var(--primary); stroke-width: 1.5; stroke-dasharray: 1600; stroke-dashoffset: 1600; animation: intro-trace 1.8s .1s ease-out forwards; }
+.intro-caption, .intro-skip { position: absolute; bottom: max(28px, env(safe-area-inset-bottom)); font-size: 11px; letter-spacing: .15em; }
+.intro-caption { left: 32px; color: var(--muted-foreground); }
+.intro-skip { right: 32px; border: 1px solid var(--border); border-radius: 999px; padding: 12px 18px; color: var(--foreground); background: var(--background); cursor: pointer; letter-spacing: .03em; }
+.intro-skip:focus-visible { outline: 2px solid var(--primary); outline-offset: 4px; }
+html[data-site-intro="active"] .site-header-inner > .site-brand,
+html[data-site-intro="active"] .home-hero-copy > *,
+html[data-site-intro="active"] .home-hero-chart,
+html[data-site-intro="active"] .home-hero::after,
+html[data-site-intro="active"] .auth-card,
+html[data-site-intro="active"] .site-main > .page-hero { animation-play-state: paused; }
+@keyframes intro-symbol { from { opacity: 0; transform: scale(.65) translateY(24px); filter: blur(14px); } to { opacity: 1; transform: none; filter: blur(0); } }
+@keyframes intro-orbit { from { opacity: 0; transform: scale(.5) rotate(-40deg); } 40% { opacity: 1; } to { opacity: .5; transform: scale(1.08) rotate(30deg); } }
+@keyframes intro-trace { to { stroke-dashoffset: 0; } }
+@keyframes intro-depart { from { opacity: 1; clip-path: inset(0); } to { opacity: 0; clip-path: inset(0 0 100% 0); } }
+@media (max-width: 480px) { .intro-symbol { width: 112px; height: 112px; } .intro-caption { left: 20px; font-size: 8px; letter-spacing: .1em; } .intro-skip { right: 20px; } }
+@media (prefers-reduced-motion: reduce) { .site-intro { display: none !important; } }
+
+/* A finite opening sequence after the brand reveal. */
 @keyframes opening-rise {
   from { opacity: 0; transform: translateY(18px); }
   to { opacity: 1; transform: translateY(0); }

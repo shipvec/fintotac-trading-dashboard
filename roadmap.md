@@ -1,4 +1,5 @@
 # Fintotac
+- [x] Add full-screen opening logo reveal; automatic finish, Skip, Escape, navigation, phone layout and reduced-motion bypass browser-checked.
 - [x] Add Vercel repository hosting configuration and deployment instructions; validated official configuration rules and loaded Vite config for both Lovable and Vercel environments. External deployment remains untested.
 - [x] Add and browser-check BTC, ETH and USDT address copy buttons, mobile display and clipboard failure guidance without changing funding availability.
 - [x] Add Crypto wallet to Fund account with a clear awaiting-setup state; no deposits or balance changes until configured.
