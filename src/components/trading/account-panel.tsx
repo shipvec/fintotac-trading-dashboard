@@ -8,7 +8,7 @@ import { getP2pVendors, startPracticeAccount, getVerification } from '@/lib/prac
 import { verificationLabel, canWithdraw, WITHDRAWAL_BLOCKED } from '@/lib/verification';
 import { createFundingCheckout, submitP2pFunding, submitWithdrawal } from '@/lib/funding.functions';
 import { MIN_TRANSFER, MAX_DEPOSIT, validateTransfer, transactionLabel } from '@/lib/practice';
-import { validateFundingAmount } from '@/lib/funding';
+import { CARD_FUNDING_DISABLED_MESSAGE, CARD_FUNDING_ENABLED, validateFundingAmount } from '@/lib/funding';
 import { getStripe, getStripeEnvironment, paymentsTokenState } from '@/lib/stripe';
 import { formatPrice } from '@/lib/markets';
 import { practiceQuery } from './practice-panel';
@@ -20,6 +20,7 @@ export const verificationQuery = queryOptions({ queryKey: ['verification'], quer
 const when = (iso: string) => new Date(iso).toLocaleString('en-US', { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' });
 
 export function PaymentTestModeBanner() {
+  if (!CARD_FUNDING_ENABLED) return <div className="payment-banner missing" role="note">{CARD_FUNDING_DISABLED_MESSAGE} P2P funding remains available.</div>;
   const state = paymentsTokenState();
   if (state === 'live') return null;
   return <div className={`payment-banner ${state}`} role="note">{state === 'missing' ? 'Card funding is not switched on for this version of the site yet.' : <>Card payments here are in test mode: no real money is taken. <a href="https://docs.lovable.dev/features/payments#test-and-live-environments" target="_blank" rel="noopener noreferrer">Read more</a></>}</div>;
@@ -102,7 +103,7 @@ export function AccountPanel({ onOpenNotifications, justFunded = false }: { onOp
   const busy = p2pMutation.isPending || withdrawMutation.isPending;
   const vendor = vendors.find(v => v.id === vendorId);
   const submit = () => {
-    if (sheet === 'fund' && method === 'wallet') { setError('Crypto wallet funding is not available yet. Choose Card or P2P vendor.'); return; }
+    if (sheet === 'fund' && method === 'wallet') { setError('Crypto wallet funding is not available yet. Use a P2P vendor when one is listed.'); return; }
     const value = Number(amount);
     if (sheet === 'withdraw') {
       const invalid = validateTransfer('withdrawal', value, account?.cash ?? 0);
@@ -112,7 +113,7 @@ export function AccountPanel({ onOpenNotifications, justFunded = false }: { onOp
     }
     const invalid = validateFundingAmount(value);
     if (invalid) { setError(invalid); return; }
-    if (method === 'card') { setError(''); setPayAmount(value); return; }
+    if (method === 'card') { setError(CARD_FUNDING_DISABLED_MESSAGE); return; }
     if (!vendor) { setError('Choose a vendor.'); return; }
     if (value < vendor.minAmount || value > vendor.maxAmount) { setError(`This vendor handles $${formatPrice(vendor.minAmount)} to $${formatPrice(vendor.maxAmount)}.`); return; }
     if (reference.trim().length < 3) { setError('Enter the payment reference from your transfer.'); return; }
@@ -133,7 +134,7 @@ export function AccountPanel({ onOpenNotifications, justFunded = false }: { onOp
       <Dialog open={sheet !== null} onOpenChange={next => { if (!next) setSheet(null); }}><DialogContent className="resource-dialog transfer-dialog"><DialogTitle>{sheet === 'withdraw' ? 'Withdraw' : 'Fund account'}</DialogTitle><DialogDescription>{sheet === 'withdraw' ? `Request a payout from your balance. Available: $${formatPrice(account.cash)}. The amount is set aside now and paid out after review.` : '\n'}</DialogDescription>
         {sheet === 'fund' && payAmount !== null ? <>{error ? <p className="practice-feedback negative" role="alert">{error}</p> : <CardCheckout amount={payAmount} onError={setError}/>}<button type="button" className="account-secondary" onClick={() => { setPayAmount(null); setError(''); }}>Change amount</button></> :
         <form className="transfer-form" onSubmit={e => { e.preventDefault(); submit(); }}>
-          {sheet === 'fund' && <div className="practice-side flex-wrap" role="group" aria-label="Funding method"><button type="button" aria-pressed={method === 'p2p'} className={method === 'p2p' ? 'selected' : ''} onClick={() => { setMethod('p2p'); setError(''); }}><Users size={13}/> P2P vendor</button><button type="button" aria-pressed={method === 'wallet'} className={method === 'wallet' ? 'selected' : ''} onClick={() => { setMethod('wallet'); setError(''); }}><Wallet size={13}/> Crypto wallet</button></div>}
+          {sheet === 'fund' && <div className="practice-side flex-wrap" role="group" aria-label="Funding method"><button type="button" disabled aria-pressed={false} title={CARD_FUNDING_DISABLED_MESSAGE}><CreditCard size={13}/> Card (unavailable)</button><button type="button" aria-pressed={method === 'p2p'} className={method === 'p2p' ? 'selected' : ''} onClick={() => { setMethod('p2p'); setError(''); }}><Users size={13}/> P2P vendor</button><button type="button" aria-pressed={method === 'wallet'} className={method === 'wallet' ? 'selected' : ''} onClick={() => { setMethod('wallet'); setError(''); }}><Wallet size={13}/> Crypto wallet</button></div>}
           {sheet === 'fund' && method === 'wallet' && <div className="account-empty" role="status">
             <h3>{'\n'}</h3><p>{'\n'}</p>
             <p>{'\n'}</p>
@@ -142,7 +143,7 @@ export function AccountPanel({ onOpenNotifications, justFunded = false }: { onOp
             <div className="my-3 rounded-md border border-border p-3"><p><strong>USDT · Ethereum (ERC20)</strong></p><p>{'\n'}</p><WalletAddress coin="USDT" address="0x89F535E4c48482B557DCB9f9B3e19eFA5a71BeE8"/></div>
             <p>{'\n'}</p>
           </div>}
-          {sheet === 'fund' && method === 'p2p' && (vendors.length === 0 ? <p className="account-empty">No P2P vendors are listed yet, so this option is not available. You can fund by card.</p> : <><label htmlFor="transfer-vendor">Vendor</label><select id="transfer-vendor" value={vendorId} onChange={e => { setVendorId(e.target.value); setError(''); }}>{vendors.map(v => <option key={v.id} value={v.id}>{v.name} · {v.paymentMethods}</option>)}</select>{vendor && <p className="transfer-hint">Pay {vendor.name} directly ({vendor.contact}), then enter the amount and the reference of your payment. Your balance changes once the payment is confirmed.</p>}</>)}
+          {sheet === 'fund' && method === 'p2p' && (vendors.length === 0 ? <p className="account-empty">No P2P vendors are listed yet, so this option is not available.</p> : <><label htmlFor="transfer-vendor">Vendor</label><select id="transfer-vendor" value={vendorId} onChange={e => { setVendorId(e.target.value); setError(''); }}>{vendors.map(v => <option key={v.id} value={v.id}>{v.name} · {v.paymentMethods}</option>)}</select>{vendor && <p className="transfer-hint">Pay {vendor.name} directly ({vendor.contact}), then enter the amount and the reference of your payment. Your balance changes once the payment is confirmed.</p>}</>)}
           {!(sheet === 'fund' && (method === 'wallet' || (method === 'p2p' && vendors.length === 0))) && <><label htmlFor="transfer-amount">Amount (USD)</label><div className="quantity-input"><input id="transfer-amount" type="number" inputMode="decimal" min="0.01" step="0.01" placeholder="0.00" required value={amount} disabled={busy} onChange={e => { setAmount(e.target.value); setError(''); }}/><span>USD</span></div></>}
           {sheet === 'fund' && method === 'p2p' && vendors.length > 0 && <><label htmlFor="transfer-reference">Payment reference</label><input id="transfer-reference" className="transfer-text" maxLength={200} required value={reference} onChange={e => { setReference(e.target.value); setError(''); }}/></>}
           {sheet === 'withdraw' && <><label htmlFor="transfer-details">Where should we send it?</label><textarea id="transfer-details" className="transfer-text" rows={3} maxLength={500} required placeholder="Bank name, account name and number, or wallet address" value={details} onChange={e => { setDetails(e.target.value); setError(''); }}/></>}

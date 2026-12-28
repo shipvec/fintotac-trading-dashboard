@@ -4,6 +4,7 @@ import { requireSupabaseAuth } from '@/integrations/supabase/auth-middleware';
 import { adjustmentSchema } from './admin';
 import { verificationSchema } from './verification';
 import { vendorPicturePathSchema } from './vendor-pictures';
+import { cardFundingStartError } from './funding';
 
 const money = (max: number) => z.number().min(10).max(max).refine(n => Math.abs(n * 100 - Math.round(n * 100)) < .0001, 'Use dollars and cents.');
 const origin = z.string().max(200).refine(value => /^https:\/\/[a-z0-9.-]+$/i.test(value) || /^http:\/\/localhost(:\d+)?$/.test(value), 'Invalid origin');
@@ -12,6 +13,8 @@ export const createFundingCheckout = createServerFn({ method: 'POST' })
   .middleware([requireSupabaseAuth])
   .inputValidator(z.object({ amount: money(50000), origin }))
   .handler(async ({ data, context }) => {
+    const disabled = cardFundingStartError();
+    if (disabled) return { error: disabled };
     const { startCardFunding } = await import('./funding.server');
     const { data: auth } = await context.supabase.auth.getUser();
     return startCardFunding(context.userId, auth.user?.email ?? undefined, data.amount, data.origin);

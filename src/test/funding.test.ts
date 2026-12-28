@@ -1,7 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import { sessionPaysRequest, validateFundingAmount } from '@/lib/funding';
+import { CARD_FUNDING_DISABLED_MESSAGE, cardFundingStartError, sessionPaysRequest, validateFundingAmount } from '@/lib/funding';
 import { STARTING_CASH } from '@/lib/practice';
 describe('Real-money funding rules', () => {
+  it('refuses new card checkouts while card funding is disabled', () => {
+    expect(cardFundingStartError()).toBe(CARD_FUNDING_DISABLED_MESSAGE);
+    expect(cardFundingStartError(true)).toBeNull();
+  });
   it('starts every new account at $0', () => { expect(STARTING_CASH).toBe(0); });
   it('credits a card payment only when it is paid in full, in USD, for the exact amount', () => {
     expect(sessionPaysRequest(250, { payment_status: 'paid', currency: 'usd', amount_total: 25000 })).toBe(true);
