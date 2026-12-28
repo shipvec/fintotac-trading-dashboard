@@ -10,9 +10,10 @@ import { formatPrice, formatQuote } from '@/lib/markets';
 import { marketQuotesQuery, marketCandlesQuery } from '@/lib/market-data';
 import { useMarketFeed, MarketFeedStatus } from '@/components/trading/market-feed-status';
 import { useAuthUser } from '@/hooks/use-auth';
+import { socialImageMeta } from '@/lib/brand';
 
 export const Route = createFileRoute('/')({
-  head: () => ({ meta: [{ title: 'Fintotac — Your edge in the markets' }, { name: 'description', content: 'Explore exchange market charts, learn trading fundamentals and risk management, and trade from a funded account.' }, { property: 'og:title', content: 'Fintotac — Your edge in the markets' }, { property: 'og:description', content: 'Explore interactive market charts, learn trading fundamentals and trade from a funded account.' }, { property: 'og:type', content: 'website' }, { name: 'twitter:card', content: 'summary_large_image' }] }),
+  head: () => ({ meta: [{ title: 'Fintotac — Your edge in the markets' }, { name: 'description', content: 'Explore exchange market charts, learn trading fundamentals and risk management, and trade from a funded account.' }, { property: 'og:title', content: 'Fintotac — Your edge in the markets' }, { property: 'og:description', content: 'Explore interactive market charts, learn trading fundamentals and trade from a funded account.' }, { property: 'og:type', content: 'website' }, { name: 'twitter:card', content: 'summary_large_image' }, ...socialImageMeta] }),
   loader: async ({ context }) => { await Promise.all([context.queryClient.ensureQueryData(marketQuotesQuery), context.queryClient.ensureQueryData(marketCandlesQuery('BTC', '1H')), context.queryClient.ensureQueryData(marketNewsQuery)]); },
   errorComponent: ({ reset }) => <div className="empty-state"><p>The page couldn’t load.</p><button onClick={reset}>Try again</button></div>,
   notFoundComponent: () => <p>Page not found</p>,

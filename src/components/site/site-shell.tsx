@@ -2,9 +2,10 @@ import { useState, type ReactNode } from 'react';
 import { Link } from '@tanstack/react-router';
 import { Menu, X, ShieldCheck } from 'lucide-react';
 import { useMember, useSignOut } from '@/hooks/use-auth';
+import brandMark from '@/assets/fintotac-symbol.png.asset.json';
 
 function Brand() {
-  return <Link to="/" className="site-brand" aria-label="Fintotac home"><img src="/favicon.svg" alt="" width={30} height={30}/><span>fintotac<span className="brand-period">.</span></span></Link>;
+  return <Link to="/" className="site-brand" aria-label="Fintotac home"><img src={brandMark.url} alt="" width={36} height={36}/><span>fintotac<span className="brand-period">.</span></span></Link>;
 }
 export function SiteShell({ children }: { children: ReactNode }) {
   const [open, setOpen] = useState(false);

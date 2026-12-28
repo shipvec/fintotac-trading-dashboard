@@ -15,13 +15,15 @@ import { useMarketFeed, MarketFeedStatus } from '@/components/trading/market-fee
 import type { Market } from '@/lib/markets';
 import { MarketChart, Sparkline } from '@/components/trading/market-chart';
 import { useMember, useSignOut } from '@/hooks/use-auth';
+import brandMark from '@/assets/fintotac-symbol.png.asset.json';
+import { socialImageMeta } from '@/lib/brand';
 
 type SearchState = { asset?: string; period?: string; category?: string; q?: string; chart?: string; funded?: string };
 export const Route = createFileRoute('/_authenticated/dashboard')({
   validateSearch: (s: Record<string, unknown>): SearchState => ({ ...(typeof s['asset'] === 'string' ? { asset: s['asset'] } : {}), ...(typeof s['period'] === 'string' ? { period: s['period'] } : {}), ...(typeof s['category'] === 'string' ? { category: s['category'] } : {}), ...(typeof s['q'] === 'string' ? { q: s['q'] } : {}), ...(typeof s['chart'] === 'string' ? { chart: s['chart'] } : {}), ...(typeof s['funded'] === 'string' ? { funded: s['funded'] } : {}) }),
   loaderDeps: ({ search }) => ({ asset: search.asset ?? 'BTC', period: search.period ?? '1H' }),
   loader: async ({ context, deps }) => { await Promise.all([context.queryClient.ensureQueryData(practiceQuery), context.queryClient.ensureQueryData(vendorsQuery), context.queryClient.ensureQueryData(verificationQuery), context.queryClient.ensureQueryData(chatUnreadQuery), context.queryClient.ensureQueryData(marketQuotesQuery), context.queryClient.ensureQueryData(marketCandlesQuery(deps.asset, deps.period))]); },
-  head: () => ({ meta: [{ title: 'Dashboard — Fintotac' }, { name: 'description', content: 'Your Fintotac dashboard: interactive charts, your watchlist, and funding, withdrawals and trading.' }, { name: 'robots', content: 'noindex' }, { property: 'og:title', content: 'Dashboard — Fintotac' }, { property: 'og:description', content: 'Interactive charts, your watchlist, your account and trading.' }, { property: 'og:type', content: 'website' }, { name: 'twitter:card', content: 'summary_large_image' }] }),
+  head: () => ({ meta: [{ title: 'Dashboard — Fintotac' }, { name: 'description', content: 'Your Fintotac dashboard: interactive charts, your watchlist, and funding, withdrawals and trading.' }, { name: 'robots', content: 'noindex' }, { property: 'og:title', content: 'Dashboard — Fintotac' }, { property: 'og:description', content: 'Interactive charts, your watchlist, your account and trading.' }, { property: 'og:type', content: 'website' }, { name: 'twitter:card', content: 'summary_large_image' }, ...socialImageMeta] }),
   errorComponent: ({ reset }) => <div className="empty-state"><h1>Your workspace couldn’t load</h1><p>Check your connection and try again.</p><button onClick={reset}>Try again</button></div>,
   notFoundComponent: () => <div className="empty-state"><h1>Market page not found</h1><Link to="/dashboard">Return to overview</Link></div>,
   component: Dashboard,
@@ -53,7 +55,7 @@ function Dashboard() {
   return <div className="app-layout">
     {mobileNav && <button className="nav-backdrop" aria-label="Close navigation" onClick={() => setMobileNav(false)}/>}
     <aside className={`sidebar ${mobileNav ? 'mobile-open' : ''}`}>
-      <Link to="/" className="brand" aria-label="Fintotac home"><img src="/favicon.svg" alt=""/><span>fintotac<span className="brand-period">.</span></span></Link>
+      <Link to="/" className="brand" aria-label="Fintotac home"><img src={brandMark.url} alt="" width={32} height={32}/><span>fintotac<span className="brand-period">.</span></span></Link>
       <div className="sidebar-section-label">WORKSPACE</div>
       <nav aria-label="Main navigation">
         <Link to="/dashboard" search={search} className="nav-item active"><LayoutDashboard size={19}/>Overview<span className="active-dot"/></Link>

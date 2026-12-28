@@ -3,9 +3,10 @@ import { useEffect, useState } from 'react';
 import { supabase } from '@/integrations/supabase/client';
 import { SiteShell } from '@/components/site/site-shell';
 import { AuthCard } from '@/components/site/auth-card';
+import { socialImageMeta } from '@/lib/brand';
 
 export const Route = createFileRoute('/reset-password')({
-  head: () => ({ meta: [{ title: 'Choose a new password — Fintotac' }, { name: 'description', content: 'Choose a new password for your Fintotac account.' }, { name: 'robots', content: 'noindex' }, { property: 'og:title', content: 'Choose a new password — Fintotac' }, { property: 'og:description', content: 'Choose a new password for your Fintotac account.' }, { property: 'og:type', content: 'website' }, { name: 'twitter:card', content: 'summary' }] }),
+  head: () => ({ meta: [{ title: 'Choose a new password — Fintotac' }, { name: 'description', content: 'Choose a new password for your Fintotac account.' }, { name: 'robots', content: 'noindex' }, { property: 'og:title', content: 'Choose a new password — Fintotac' }, { property: 'og:description', content: 'Choose a new password for your Fintotac account.' }, { property: 'og:type', content: 'website' }, { name: 'twitter:card', content: 'summary_large_image' }, ...socialImageMeta] }),
   component: ResetPasswordPage,
 });
 function ResetPasswordPage() {

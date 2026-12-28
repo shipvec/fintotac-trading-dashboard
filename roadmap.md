@@ -42,3 +42,4 @@
 
 - [x] Adapt public pages, dashboard, admin and chat layouts; browser-checked widths 320–1920, mobile menus, expanded chart and selected Admin chat.
 - [x] Add finite opening motion; browser-checked finished entrance and reduced-motion visibility.
+- [x] Apply the owner's uploaded logo to public and dashboard branding, the browser icon, and social sharing images.

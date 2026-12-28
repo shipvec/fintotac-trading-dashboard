@@ -13,6 +13,7 @@ import { AdminChats, adminChatsQuery } from '@/components/trading/vendor-chat';
 import { useAuthUser } from '@/hooks/use-auth';
 import { supabase } from '@/integrations/supabase/client';
 import { makeVendorPicturePath, VENDOR_PICTURE_ACCEPT, VENDOR_PICTURE_BUCKET, vendorPictureError } from '@/lib/vendor-pictures';
+import { socialImageMeta } from '@/lib/brand';
 
 const reviewQuery = queryOptions({ queryKey: ['review-queue'], queryFn: () => getReviewQueue(), staleTime: 0 });
 const recordsQuery = (section: string, page: number) => queryOptions({ queryKey: ['admin-records', adminSection(section), adminPage(page)], queryFn: () => getAdminRecords({ data: { section: adminSection(section), page: adminPage(page) } }), staleTime: 0 });
@@ -20,7 +21,7 @@ export const Route = createFileRoute('/_authenticated/admin')({
   validateSearch: z.object({ section: z.string().default('members').catch('members'), page: z.number().default(1).catch(1) }),
   loaderDeps: ({ search }) => ({ section: search.section, page: search.page }),
   loader: async ({ context, deps }) => { await Promise.all([context.queryClient.ensureQueryData(reviewQuery), context.queryClient.ensureQueryData(adminChatsQuery), context.queryClient.ensureQueryData(recordsQuery(deps.section, deps.page))]); },
-  head: () => ({ meta: [{ title: 'Admin — Fintotac' }, { name: 'description', content: 'Manage members, transactions, contact messages, balances, approvals, P2P vendors and vendor chats.' }, { name: 'robots', content: 'noindex' }, { property: 'og:title', content: 'Admin — Fintotac' }, { property: 'og:description', content: 'Manage members, transactions, contact messages, balances, approvals, P2P vendors and vendor chats.' }, { property: 'og:type', content: 'website' }, { name: 'twitter:card', content: 'summary' }] }),
+  head: () => ({ meta: [{ title: 'Admin — Fintotac' }, { name: 'description', content: 'Manage members, transactions, contact messages, balances, approvals, P2P vendors and vendor chats.' }, { name: 'robots', content: 'noindex' }, { property: 'og:title', content: 'Admin — Fintotac' }, { property: 'og:description', content: 'Manage members, transactions, contact messages, balances, approvals, P2P vendors and vendor chats.' }, { property: 'og:type', content: 'website' }, { name: 'twitter:card', content: 'summary_large_image' }, ...socialImageMeta] }),
   errorComponent: ({ reset }) => <div className="empty-state"><h1>Admin couldn’t load</h1><p>Check your connection and try again.</p><button onClick={reset}>Try again</button></div>,
   notFoundComponent: () => <div className="empty-state"><h1>Page not found</h1><Link to="/dashboard">Back to dashboard</Link></div>,
   component: Approvals,

@@ -1,9 +1,10 @@
 import { createFileRoute, Link } from '@tanstack/react-router';
 import { ArrowRight, CandlestickChart, Eye, GraduationCap, ShieldCheck, Wallet, X, Check } from 'lucide-react';
 import { SiteShell } from '@/components/site/site-shell';
+import { socialImageMeta } from '@/lib/brand';
 
 export const Route = createFileRoute('/about')({
-  head: () => ({ meta: [{ title: 'About — Fintotac' }, { name: 'description', content: 'Fintotac is a place to explore market charts, learn how trading works, and buy and sell from a funded account.' }, { property: 'og:title', content: 'About — Fintotac' }, { property: 'og:description', content: 'Explore market charts, learn how trading works, and trade from a funded account.' }, { property: 'og:type', content: 'website' }, { name: 'twitter:card', content: 'summary' }] }),
+  head: () => ({ meta: [{ title: 'About — Fintotac' }, { name: 'description', content: 'Fintotac is a place to explore market charts, learn how trading works, and buy and sell from a funded account.' }, { property: 'og:title', content: 'About — Fintotac' }, { property: 'og:description', content: 'Explore market charts, learn how trading works, and trade from a funded account.' }, { property: 'og:type', content: 'website' }, { name: 'twitter:card', content: 'summary_large_image' }, ...socialImageMeta] }),
   component: AboutPage,
 });
 function AboutPage() {

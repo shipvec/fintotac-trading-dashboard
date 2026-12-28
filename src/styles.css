@@ -36,6 +36,7 @@ main { padding: 32px; max-width: 1640px; margin: 0 auto; }.welcome { display: fl
 .site-header { position: sticky; top: 0; z-index: 40; border-bottom: 1px solid var(--border); background: oklch(.135 .018 275 / .85); backdrop-filter: blur(12px); }
 .site-header-inner { max-width: 1180px; margin: 0 auto; padding: 0 24px; height: 68px; display: flex; align-items: center; gap: 32px; }
 .site-brand { display: inline-flex; align-items: center; gap: 9px; font-size: 23px; font-weight: 700; letter-spacing: -.8px; flex-shrink: 0; }
+.site-brand img, .brand img { object-fit: contain; }
 .site-nav { display: flex; align-items: center; gap: 4px; flex: 1; min-width: 0; }
 .site-nav>a { padding: 8px 14px; border-radius: 7px; color: var(--muted-foreground); font-size: 14px; font-weight: 500; }
 .site-nav>a:hover { color: var(--foreground); background: var(--secondary); }

@@ -3,9 +3,10 @@ import { useState } from 'react';
 import { supabase } from '@/integrations/supabase/client';
 import { SiteShell } from '@/components/site/site-shell';
 import { AuthCard, SocialButtons, useGoToDashboardWhenSignedIn } from '@/components/site/auth-card';
+import { socialImageMeta } from '@/lib/brand';
 
 export const Route = createFileRoute('/login')({
-  head: () => ({ meta: [{ title: 'Log in — Fintotac' }, { name: 'description', content: 'Log in to Fintotac to open your trading dashboard and account.' }, { property: 'og:title', content: 'Log in — Fintotac' }, { property: 'og:description', content: 'Log in to open your trading dashboard and account.' }, { property: 'og:type', content: 'website' }, { name: 'twitter:card', content: 'summary' }] }),
+  head: () => ({ meta: [{ title: 'Log in — Fintotac' }, { name: 'description', content: 'Log in to Fintotac to open your trading dashboard and account.' }, { property: 'og:title', content: 'Log in — Fintotac' }, { property: 'og:description', content: 'Log in to open your trading dashboard and account.' }, { property: 'og:type', content: 'website' }, { name: 'twitter:card', content: 'summary_large_image' }, ...socialImageMeta] }),
   component: LoginPage,
 });
 function LoginPage() {

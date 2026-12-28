@@ -6,9 +6,10 @@ import { CircleCheck, MessageSquare, LifeBuoy, Lightbulb } from 'lucide-react';
 import { SiteShell } from '@/components/site/site-shell';
 import { sendContactMessage } from '@/lib/contact.functions';
 import { contactSchema } from '@/lib/contact';
+import { socialImageMeta } from '@/lib/brand';
 
 export const Route = createFileRoute('/contact')({
-  head: () => ({ meta: [{ title: 'Contact — Fintotac' }, { name: 'description', content: 'Questions, feedback or ideas for Fintotac? Send us a message.' }, { property: 'og:title', content: 'Contact — Fintotac' }, { property: 'og:description', content: 'Questions, feedback or ideas for Fintotac? Send us a message.' }, { property: 'og:type', content: 'website' }, { name: 'twitter:card', content: 'summary' }] }),
+  head: () => ({ meta: [{ title: 'Contact — Fintotac' }, { name: 'description', content: 'Questions, feedback or ideas for Fintotac? Send us a message.' }, { property: 'og:title', content: 'Contact — Fintotac' }, { property: 'og:description', content: 'Questions, feedback or ideas for Fintotac? Send us a message.' }, { property: 'og:type', content: 'website' }, { name: 'twitter:card', content: 'summary_large_image' }, ...socialImageMeta] }),
   component: ContactPage,
 });
 function ContactPage() {
