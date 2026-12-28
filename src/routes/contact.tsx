@@ -2,7 +2,7 @@ import { createFileRoute } from '@tanstack/react-router';
 import { useState } from 'react';
 import { useMutation } from '@tanstack/react-query';
 import { useServerFn } from '@tanstack/react-start';
-import { CircleCheck, MessageSquare, LifeBuoy, Lightbulb } from 'lucide-react';
+import { CircleCheck, MessageSquare, LifeBuoy, Lightbulb, Mail } from 'lucide-react';
 import { SiteShell } from '@/components/site/site-shell';
 import { sendContactMessage } from '@/lib/contact.functions';
 import { contactSchema } from '@/lib/contact';
@@ -32,6 +32,7 @@ function ContactPage() {
         <article><MessageSquare size={22}/><div><h3>General questions</h3><p>Anything about how Fintotac works.</p></div></article>
         <article><LifeBuoy size={22}/><div><h3>Help with your account</h3><p>Trouble logging in or with your practice portfolio.</p></div></article>
         <article><Lightbulb size={22}/><div><h3>Ideas and feedback</h3><p>Tell us what would make Fintotac better for you.</p></div></article>
+        <article><Mail size={22}/><div><h3>Email us directly</h3><p><a className="contact-email" href="mailto:fintotac@gmail.com">fintotac@gmail.com</a></p></div></article>
       </div>
       <div className="site-card">
         {done ? <div className="contact-done" role="status"><CircleCheck size={36}/><h2>Message sent</h2><p>Thanks, {form.name.trim()}. We’ve received your message.</p><button type="button" className="site-link-button" onClick={() => { setForm({ name: '', email: '', message: '', trap: '' }); setDone(false); }}>Send another message</button></div> :

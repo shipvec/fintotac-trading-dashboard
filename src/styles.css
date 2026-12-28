@@ -109,6 +109,8 @@ main { padding: 32px; max-width: 1640px; margin: 0 auto; }.welcome { display: fl
 .contact-points article { display: flex; gap: 14px; }
 .contact-points svg { color: var(--purple); flex-shrink: 0; margin-top: 3px; }
 .contact-points h3 { margin-top: 0; }
+.contact-email { color: var(--foreground); font-size: 14px; font-weight: 500; text-decoration: underline; text-underline-offset: 3px; overflow-wrap: anywhere; }
+.contact-email:hover { color: var(--purple); }
 .contact-done { text-align: center; padding: 30px 10px; display: grid; gap: 8px; justify-items: center; }
 .contact-done svg { color: var(--positive); }
 .contact-done h2 { font-size: 22px; font-weight: 600; }
