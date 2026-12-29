@@ -51,23 +51,3 @@ export async function getOrderQuote(symbol: string): Promise<Market | null> {
   if (!market || !pair) return null;
   try { const data = await kraken(`Ticker?pair=${pair}`); return parseTicker(market, data[exchangeKeys[symbol] ?? pair], new Date().toISOString()); } catch { return null; }
 }
-// The first exchange trade at or after a High/Low trade's end time. The result never depends on when it is looked up.
-// Returns null while no such trade exists yet or the exchange cannot be reached.
-export function pickSettlementPrice(raw: unknown, endSeconds: number): number | null {
-  const rows = z.array(z.array(z.unknown())).safeParse(raw);
-  if (!rows.success) return null;
-  for (const row of rows.data) {
-    const price = Number(row[0]);
-    const time = Number(row[2]);
-    if (Number.isFinite(time) && time >= endSeconds && Number.isFinite(price) && price > 0) return price;
-  }
-  return null;
-}
-export async function getSettlementPrice(symbol: string, endMs: number): Promise<number | null> {
-  const pair = exchangePairs[symbol];
-  if (!pair) return null;
-  try {
-    const result = await kraken(`Trades?pair=${pair}&since=${Math.floor(endMs / 1000)}&count=200`);
-    return pickSettlementPrice(result[exchangeKeys[symbol] ?? pair], endMs / 1000);
-  } catch { return null; }
-}

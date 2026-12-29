@@ -30,7 +30,7 @@ async function isApprover(context: { supabase: { rpc: (fn: 'has_role', args: { _
   return !error && data === true;
 }
 export const getDirectionReview = createServerFn({ method: 'POST' }).middleware([requireSupabaseAuth]).handler(async ({ context }) => {
-  if (!(await isApprover(context))) return { allowed: false as const, requests: [], wins: [] };
+  if (!(await isApprover(context))) return { allowed: false as const, requests: [], results: [], wins: [] };
   const { loadDirectionReview } = await import('./direction.server');
   return { allowed: true as const, ...(await loadDirectionReview()) };
 });
@@ -47,4 +47,11 @@ export const approveDirectionWin = createServerFn({ method: 'POST' }).middleware
     if (!(await isApprover(context))) return { error: 'You are not allowed to do that.' };
     const { approveWin } = await import('./direction.server');
     return approveWin(data.id, context.userId);
+  });
+export const declareDirectionResult = createServerFn({ method: 'POST' }).middleware([requireSupabaseAuth])
+  .inputValidator(z.object({ id: z.string().uuid(), won: z.boolean() }))
+  .handler(async ({ data, context }) => {
+    if (!(await isApprover(context))) return { error: 'You are not allowed to do that.' };
+    const { declareResult } = await import('./direction.server');
+    return declareResult(data.id, data.won, context.userId);
   });

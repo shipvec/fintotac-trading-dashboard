@@ -16,7 +16,7 @@ function resultText(t: DirectionTrade) {
   if (t.status === 'won') return t.approved ? `Won · +$${formatPrice(t.payout)} paid` : `Won · $${formatPrice(t.payout)} awaiting approval`;
   if (t.status === 'lost') return `Lost · −$${formatPrice(t.stake)}`;
   if (t.status === 'rejected') return 'Not accepted · stake returned';
-  return 'Price unchanged · stake returned';
+  return 'Stake returned';
 }
 export function DirectionPanel({ markets, market, selectMarket }: { markets: Market[]; market: Market; selectMarket: (symbol: string) => void }) {
   const { data: account } = useSuspenseQuery(practiceQuery);
@@ -35,12 +35,12 @@ export function DirectionPanel({ markets, market, selectMarket }: { markets: Mar
     queryFn: async () => {
       const result = await load();
       const unpaid = result.recent.filter(t => t.status === 'won' && !t.approved).length;
-      const previous = queryClient.getQueryData<{ unpaid: number; pending: unknown[] }>(['direction-trades']);
+      const previous = queryClient.getQueryData<{ unpaid: number; pending: unknown[]; open: unknown[] }>(['direction-trades']);
       // A finished, declined or newly paid trade changes the balance shown elsewhere on the page.
-      if (result.settled > 0 || (previous && (previous.unpaid !== unpaid || previous.pending.length !== result.pending.length))) void queryClient.invalidateQueries({ queryKey: ['practice-account'] });
+      if (previous && (previous.unpaid !== unpaid || previous.pending.length !== result.pending.length || previous.open.length !== result.open.length)) void queryClient.invalidateQueries({ queryKey: ['practice-account'] });
       return { ...result, unpaid, offset: Date.parse(result.serverNow) - Date.now() };
     },
-    refetchInterval: query => { const d = query.state.data; return !d ? false : d.pending.length || d.open.length ? 5000 : d.unpaid ? 30000 : false; },
+    refetchInterval: query => { const d = query.state.data; if (!d) return false; const running = d.open.some(t => Date.parse(t.expiresAt) > Date.now() + d.offset); return d.pending.length || running ? 5000 : d.open.length || d.unpaid ? 30000 : false; },
   });
   const mutation = useMutation({ mutationFn: place, onSuccess: async (result, variables) => {
     if (result.error) { setError(result.error); return; }
@@ -62,7 +62,7 @@ export function DirectionPanel({ markets, market, selectMarket }: { markets: Mar
   };
   const data = trades.data;
   const priceOf = (symbol: string) => markets.find(m => m.symbol === symbol);
-  return <section className="panel practice-panel direction-panel" id="high-low"><div className="practice-heading"><div><h2><TrendingUp size={19}/>High / Low trading</h2><p>Predict whether a price ends higher or lower. A correct call pays {Math.round(DIRECTION_PAYOUT_RATE * 100)}% profit.</p></div><Timer size={23}/></div>
+  return <section className="panel practice-panel direction-panel" id="high-low"><div className="practice-heading"><div><h2><TrendingUp size={19}/>High / Low trading</h2><p>Choose Higher or Lower on a price. A trade declared won pays {Math.round(DIRECTION_PAYOUT_RATE * 100)}% profit.</p></div><Timer size={23}/></div>
     {!account ? <p className="account-empty direction-empty">Open your account in the Account section above, fund it, then trade here.</p> : <>
       <div className="practice-grid"><form onSubmit={e => e.preventDefault()}>
         <div className="practice-form-top"><span className="direction-balance">Balance <b data-testid="direction-cash">${formatPrice(account.cash)}</b></span><DropdownMenu><DropdownMenuTrigger asChild><button type="button" className="practice-asset">{market.symbol}/USD<ChevronDown size={14}/></button></DropdownMenuTrigger><DropdownMenuContent>{tradable.map(m => <DropdownMenuItem key={m.symbol} onSelect={() => { selectMarket(m.symbol); setMessage(''); setError(''); }}>{m.name} · {m.symbol}</DropdownMenuItem>)}</DropdownMenuContent></DropdownMenu></div>
@@ -72,12 +72,12 @@ export function DirectionPanel({ markets, market, selectMarket }: { markets: Mar
         <div className="practice-total"><span>Current price <b>${formatQuote(market.price)}</b></span><span>A win pays back <b>${formatPrice(Number.isFinite(amount) && amount > 0 ? directionReturn(amount) : 0)}</b></span></div>
         <div className="direction-buttons"><button type="button" className="direction-high" disabled={mutation.isPending || isStock || !market.available} onClick={() => submit('high')}><TrendingUp size={17}/>Higher</button><button type="button" className="direction-low" disabled={mutation.isPending || isStock || !market.available} onClick={() => submit('low')}><TrendingDown size={17}/>Lower</button></div>
         {isStock && <p className="practice-disclaimer">Stock prices aren’t connected yet, so stocks can’t be traded. Choose a currency or crypto asset.</p>}
-        <p className="practice-disclaimer">Your amount is set aside when you send a trade. It starts at the market price when an admin accepts it and ends after the length you chose; the Kraken price at that moment decides the result. Winnings are added to your balance once approved. Trades are settled by Fintotac and are not sent to an exchange. You can lose the whole amount.</p>
+        <p className="practice-disclaimer">Your amount is set aside when you send a trade. It starts when an admin accepts it and ends after the length you chose. <b>Fintotac then declares each trade won or lost; the result is not decided automatically by the market price.</b> A trade declared won adds your amount plus profit to your balance. Trades are not sent to an exchange. You can lose the whole amount.</p>
       </form>
       <div className="practice-holdings direction-live"><h3>Your trades</h3>
         {trades.isPending ? <p className="account-empty">Loading your trades…</p> : trades.isError || !data ? <p className="account-empty">Your trades couldn’t load. They’ll retry when you reopen this page.</p> : data.pending.length + data.open.length === 0 ? <div className="holdings-empty"><Timer size={25}/><p>No trades running.</p><span>Choose an amount and a direction to send one.</span></div> : <ul className="direction-list">
           {data.pending.map(t => <li key={t.id}><div><b>{t.symbol} · {side(t.direction)}</b><span>${formatPrice(t.stake)} · {durationLabel(t.durationSeconds)}</span></div><strong className="direction-waiting"><Hourglass size={13}/>Waiting for approval</strong></li>)}
-          {data.open.map(t => { const left = Date.parse(t.expiresAt) - (now + data.offset); const live = priceOf(t.symbol); const ahead = live?.available ? (t.direction === 'high' ? live.price > t.entryPrice : live.price < t.entryPrice) : null; return <li key={t.id}><div><b>{t.symbol} · {side(t.direction)}</b><span>${formatPrice(t.stake)} · started at ${formatQuote(t.entryPrice)}{live?.available ? ` · now $${formatQuote(live.price)}` : ''}</span></div><strong className={ahead === null ? '' : ahead ? 'positive' : 'negative'}>{now === 0 ? '—' : left > 0 ? clock(left) : 'Finishing…'}</strong></li>; })}
+          {data.open.map(t => { const left = Date.parse(t.expiresAt) - (now + data.offset); const live = priceOf(t.symbol); return <li key={t.id}><div><b>{t.symbol} · {side(t.direction)}</b><span>${formatPrice(t.stake)} · started at ${formatQuote(t.entryPrice)}{live?.available ? ` · now $${formatQuote(live.price)}` : ''}</span></div>{now !== 0 && left <= 0 ? <strong className="direction-waiting"><Hourglass size={13}/>Waiting for result</strong> : <strong>{now === 0 ? '—' : clock(left)}</strong>}</li>; })}
         </ul>}
       </div></div>
       {data && data.recent.length > 0 && <div className="practice-history direction-history"><h3>Recent results <span>Latest 10</span></h3>{data.recent.map(t => <div key={t.id}><span className={t.status === 'won' ? 'positive' : t.status === 'lost' ? 'negative' : ''}>{side(t.direction)}</span><b>{t.symbol}</b><span>${formatPrice(t.stake)}{t.exitPrice !== null ? ` · $${formatQuote(t.entryPrice)} → $${formatQuote(t.exitPrice)}` : ''}</span><strong className={t.status === 'won' ? 'positive' : t.status === 'lost' ? 'negative' : ''}>{resultText(t)}</strong></div>)}</div>}

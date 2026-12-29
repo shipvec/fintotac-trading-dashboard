@@ -120,6 +120,7 @@ export type Database = {
       direction_trades: {
         Row: {
           approved_by: string | null
+          declared_by: string | null
           direction: string
           duration_seconds: number
           entry_price: number
@@ -141,6 +142,7 @@ export type Database = {
         ComputedFields: never
         Insert: {
           approved_by?: string | null
+          declared_by?: string | null
           direction: string
           duration_seconds: number
           entry_price: number
@@ -161,6 +163,7 @@ export type Database = {
         }
         Update: {
           approved_by?: string | null
+          declared_by?: string | null
           direction?: string
           duration_seconds?: number
           entry_price?: number
@@ -633,6 +636,15 @@ export type Database = {
         Returns: boolean
       }
       complete_funding: { Args: { p_request_id: string }; Returns: boolean }
+      declare_direction_result: {
+        Args: {
+          p_admin_id: string
+          p_payout_rate: number
+          p_trade_id: string
+          p_won: boolean
+        }
+        Returns: boolean
+      }
       execute_practice_order: {
         Args: {
           p_account_id: string

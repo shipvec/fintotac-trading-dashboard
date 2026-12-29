@@ -47,4 +47,6 @@
 - [x] Enhance opening sequence and coordinated scroll reveals; desktop, phone, navigation and reduced-motion browser checks pass.
 - [x] High/Low trading on the dashboard: members stake balance on a price ending higher or lower (currencies and crypto; owner confirmed 80% win profit and 1/5/15-minute lengths; $1–$1,000 per trade and 10 trades at once are placeholders for the owner to confirm).
 - [x] Admin approval for High/Low trades (owner chose both): admin accepts each trade before it starts, and approves winnings before they are paid. Full flow browser-checked with a temporary test member (request, accept, 1-minute BTC trade won, winnings approved); test data removed. Decline, loss and unchanged-price paths covered by a rolled-back database self-check only.
+- [x] High/Low results declared by the admin (owner's choice): after a trade's time is up the admin declares it won or lost; a win pays amount plus profit at once; the dashboard tells members results are declared by Fintotac.
+- [ ] Admin-set win profit for High/Low: waiting on the owner's answer (one rate for all trades, or set per trade); 80% meanwhile.
 - [ ] Stocks in High/Low trading (owner chose "Add stocks now"): waiting on the owner for a stock price provider key; stocks show as unavailable meanwhile.
