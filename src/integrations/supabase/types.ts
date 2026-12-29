@@ -117,6 +117,78 @@ export type Database = {
         }
         Relationships: []
       }
+      direction_trades: {
+        Row: {
+          approved_by: string | null
+          direction: string
+          duration_seconds: number
+          entry_price: number
+          exit_price: number | null
+          expires_at: string
+          id: string
+          opened_at: string
+          payout: number
+          payout_approved_at: string | null
+          payout_rate: number
+          practice_account_id: string
+          settled_at: string | null
+          stake: number
+          started_at: string | null
+          started_by: string | null
+          status: string
+          symbol: string
+        }
+        ComputedFields: never
+        Insert: {
+          approved_by?: string | null
+          direction: string
+          duration_seconds: number
+          entry_price: number
+          exit_price?: number | null
+          expires_at: string
+          id: string
+          opened_at?: string
+          payout?: number
+          payout_approved_at?: string | null
+          payout_rate: number
+          practice_account_id: string
+          settled_at?: string | null
+          stake: number
+          started_at?: string | null
+          started_by?: string | null
+          status?: string
+          symbol: string
+        }
+        Update: {
+          approved_by?: string | null
+          direction?: string
+          duration_seconds?: number
+          entry_price?: number
+          exit_price?: number | null
+          expires_at?: string
+          id?: string
+          opened_at?: string
+          payout?: number
+          payout_approved_at?: string | null
+          payout_rate?: number
+          practice_account_id?: string
+          settled_at?: string | null
+          stake?: number
+          started_at?: string | null
+          started_by?: string | null
+          status?: string
+          symbol?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "direction_trades_practice_account_id_fkey"
+            columns: ["practice_account_id"]
+            isOneToOne: false
+            referencedRelation: "practice_accounts"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       funding_requests: {
         Row: {
           amount: number
@@ -552,6 +624,10 @@ export type Database = {
         Args: { p_page: number; p_section: string }
         Returns: Json
       }
+      approve_direction_payout: {
+        Args: { p_admin_id: string; p_trade_id: string }
+        Returns: boolean
+      }
       close_funding: {
         Args: { p_request_id: string; p_status: string }
         Returns: boolean
@@ -575,6 +651,20 @@ export type Database = {
         }
         Returns: boolean
       }
+      open_direction_trade: {
+        Args: {
+          p_account_id: string
+          p_direction: string
+          p_duration: number
+          p_entry_price: number
+          p_payout_rate: number
+          p_stake: number
+          p_symbol: string
+          p_trade_id: string
+        }
+        Returns: undefined
+      }
+      reject_direction_trade: { Args: { p_trade_id: string }; Returns: boolean }
       request_withdrawal: {
         Args: {
           p_account_id: string
@@ -602,6 +692,14 @@ export type Database = {
       }
       set_member_verification: {
         Args: { p_admin_id: string; p_status: string; p_user_id: string }
+        Returns: boolean
+      }
+      settle_direction_trade: {
+        Args: { p_exit_price: number; p_trade_id: string }
+        Returns: string
+      }
+      start_direction_trade: {
+        Args: { p_admin_id: string; p_entry_price: number; p_trade_id: string }
         Returns: boolean
       }
     }

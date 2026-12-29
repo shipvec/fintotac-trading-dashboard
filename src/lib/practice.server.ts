@@ -52,9 +52,21 @@ export async function loadPracticeAccount(userId: string) {
     supabaseAdmin.from('account_notifications').select('id', { count: 'exact', head: true }).eq('practice_account_id', account.id).is('read_at', null),
   ]);
   if (transfers.error || recentOrders.error || notifications.error || unread.error) throw new Error('Your account activity could not be loaded. Try again.');
+  const directionTrades = await supabaseAdmin.from('direction_trades').select('id,symbol,direction,stake,payout,status,opened_at,settled_at,payout_approved_at').eq('practice_account_id', account.id).order('opened_at', { ascending: false }).order('id').limit(20);
+  if (directionTrades.error) throw new Error('Your account activity could not be loaded. Try again.');
+  // Each High/Low row is one change to the available balance: the stake leaving, a stake coming back, or approved winnings.
+  const directionMoves = directionTrades.data.flatMap(d => {
+    const name = `${d.symbol} ${d.direction === 'high' ? 'Higher' : 'Lower'}`;
+    const back = d.status === 'won' ? d.payout_approved_at : d.status === 'refunded' || d.status === 'rejected' ? d.settled_at : null;
+    return [
+      { id: `${d.id}-stake`, type: 'buy' as 'deposit' | 'withdrawal' | 'buy' | 'sell', detail: `High/Low trade: ${name}`, amount: Number(d.stake), createdAt: d.opened_at },
+      ...(back ? [{ id: `${d.id}-back`, type: 'deposit' as 'deposit' | 'withdrawal' | 'buy' | 'sell', detail: d.status === 'won' ? `High/Low winnings: ${name}` : `High/Low stake returned: ${name}`, amount: Number(d.payout), createdAt: back }] : []),
+    ];
+  });
   const transactions = [
     ...transfers.data.map(t => ({ id: t.id, type: t.kind as 'deposit' | 'withdrawal' | 'buy' | 'sell', detail: t.detail ?? (t.kind === 'deposit' ? 'Account funded' : 'Withdrawal'), amount: Number(t.amount), createdAt: t.created_at })),
     ...recentOrders.data.map(o => ({ id: o.id, type: o.side as 'deposit' | 'withdrawal' | 'buy' | 'sell', detail: `${o.side === 'buy' ? 'Bought' : 'Sold'} ${Number(o.quantity)} ${o.symbol}`, amount: Number(o.total), createdAt: o.created_at })),
+    ...directionMoves,
   ].sort((a, b) => b.createdAt.localeCompare(a.createdAt)).slice(0, 20);
   return { cash: Number(account.cash), holdings: holdings.data.map(h => ({ symbol: h.symbol, quantity: Number(h.quantity) })), orders: orders.data.map(o => ({ ...o, quantity: Number(o.quantity), price: Number(o.price), total: Number(o.total) })), transactions, pending, notifications: notifications.data.map(n => ({ id: n.id, title: n.title, body: n.body, unread: n.read_at === null, createdAt: n.created_at })), unreadNotifications: unread.count ?? 0 };
 }

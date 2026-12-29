@@ -85,6 +85,27 @@
       "when": 1798247480986,
       "tag": "0011_vendor_chats",
       "breakpoints": true
+    },
+    {
+      "idx": 12,
+      "version": "7",
+      "when": 1798553375371,
+      "tag": "0012_high_low_trades",
+      "breakpoints": true
+    },
+    {
+      "idx": 13,
+      "version": "7",
+      "when": 1798553426912,
+      "tag": "0013_high_low_win_approval",
+      "breakpoints": true
+    },
+    {
+      "idx": 14,
+      "version": "7",
+      "when": 1798553552621,
+      "tag": "0014_high_low_start_approval",
+      "breakpoints": true
     }
   ]
 }

@@ -107,7 +107,7 @@ export async function requestWithdrawal(userId: string, input: { amount: number;
 }
 
 // ---- Approver tools. Callers must have checked the admin role with the member's own session first. ----
-async function memberNames(accountIds: string[]) {
+export async function memberNames(accountIds: string[]) {
   const names = new Map<string, string>();
   if (accountIds.length === 0) return names;
   const accounts = await supabaseAdmin.from('practice_accounts').select('id,user_id').in('id', accountIds);

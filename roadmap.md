@@ -45,3 +45,6 @@
 - [x] Add finite opening motion; browser-checked finished entrance and reduced-motion visibility.
 - [x] Apply the owner's uploaded logo to public and dashboard branding, the browser icon, and social sharing images.
 - [x] Enhance opening sequence and coordinated scroll reveals; desktop, phone, navigation and reduced-motion browser checks pass.
+- [ ] High/Low trading on the dashboard: members stake balance on a price ending higher or lower (currencies and crypto; owner confirmed 80% win profit and 1/5/15-minute lengths).
+- [ ] Admin approval for High/Low trades (owner chose both): admin accepts each trade before it starts, and approves winnings before they are paid.
+- [ ] Stocks in High/Low trading (owner chose "Add stocks now"): needs a stock price provider key before stocks can be traded.
