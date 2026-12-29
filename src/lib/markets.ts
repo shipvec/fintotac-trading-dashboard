@@ -17,3 +17,6 @@ export const exchangeKeys: Record<string, string> = { BTC: 'XXBTZUSD', ETH: 'XET
 export function quoteIsFresh(m: Market, now = Date.now()) { return m.available && m.price > 0 && Number.isFinite(m.price) && m.updatedAt !== null && now - Date.parse(m.updatedAt) <= 45000 && now >= Date.parse(m.updatedAt); }
 
 export function formatQuote(value: number) { return value > 0 ? formatPrice(value) : '—'; }
+// Quote age is counted on the device's own clock from the moment it received the quote, then applied to the server's timestamp,
+// so a device clock that is set wrong never hides live prices.
+export function feedTime(updatedAt: string, receivedAt: number, now: number) { return Date.parse(updatedAt) + Math.max(0, now - receivedAt); }
