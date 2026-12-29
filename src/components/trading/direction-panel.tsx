@@ -43,13 +43,10 @@ export function DirectionPanel({ markets, market, selectMarket }: { markets: Mar
     setError(''); setMessage(`Your $${formatPrice(variables.data.stake)} ${variables.data.symbol} ${side(variables.data.direction)} trade was sent. Fintotac will declare the result.`);
     await Promise.all([queryClient.invalidateQueries({ queryKey: ['direction-trades'] }), queryClient.invalidateQueries({ queryKey: ['practice-account'] })]);
   }, onError: () => setError('The trade didn’t go through. Please try again.') });
-  const tradable = markets.filter(m => m.category !== 'Stocks');
-  const isStock = market.category === 'Stocks';
   const amount = Number(stake);
   const submit = (direction: Direction) => {
     setMessage('');
     if (!account) return;
-    if (isStock) { setError('Stock prices aren’t connected yet. Choose a currency or crypto asset.'); return; }
     if (!market.available) { setError('A fresh market price is unavailable.'); return; }
     if (!trades.data) { setError('Your trade limits are still loading. Try again in a moment.'); return; }
     const invalid = validateDirectionStake(amount, account.cash, trades.data.limits);
@@ -62,12 +59,11 @@ export function DirectionPanel({ markets, market, selectMarket }: { markets: Mar
   return <section className="panel practice-panel direction-panel" id="high-low"><div className="practice-heading"><div><h2><TrendingUp size={19}/>High / Low trading</h2><p>Choose High or Low on a price. Fintotac declares each result and sets the profit on a win.</p></div><Timer size={23}/></div>
     {!account ? <p className="account-empty direction-empty">Open your account in the Account section above, fund it, then trade here.</p> : <>
       <div className="practice-grid"><form onSubmit={e => e.preventDefault()}>
-        <div className="practice-form-top"><span className="direction-balance">Balance <b data-testid="direction-cash">${formatPrice(account.cash)}</b></span><DropdownMenu><DropdownMenuTrigger asChild><button type="button" className="practice-asset">{market.symbol}/USD<ChevronDown size={14}/></button></DropdownMenuTrigger><DropdownMenuContent>{tradable.map(m => <DropdownMenuItem key={m.symbol} onSelect={() => { selectMarket(m.symbol); setMessage(''); setError(''); }}>{m.name} · {m.symbol}</DropdownMenuItem>)}</DropdownMenuContent></DropdownMenu></div>
+        <div className="practice-form-top"><span className="direction-balance">Balance <b data-testid="direction-cash">${formatPrice(account.cash)}</b></span><DropdownMenu><DropdownMenuTrigger asChild><button type="button" className="practice-asset">{market.symbol}/USD<ChevronDown size={14}/></button></DropdownMenuTrigger><DropdownMenuContent>{markets.map(m => <DropdownMenuItem key={m.symbol} onSelect={() => { selectMarket(m.symbol); setMessage(''); setError(''); }}>{m.name} · {m.symbol}</DropdownMenuItem>)}</DropdownMenuContent></DropdownMenu></div>
         <label className="quantity-label" htmlFor="direction-stake">Amount to trade<span>{data ? limitsLabel(data.limits) : ''}</span></label>
         <div className="quantity-input"><input id="direction-stake" type="number" inputMode="decimal" min={data?.limits.min ?? .01} max={data?.limits.max ?? undefined} step="0.01" required value={stake} disabled={mutation.isPending} onChange={e => { setStake(e.target.value); setError(''); setMessage(''); }}/><span>USD</span></div>
         <div className="practice-total"><span>Current price <b>${formatQuote(market.price)}</b></span><span>Profit on a win <b>Set by Fintotac</b></span></div>
-        <div className="direction-buttons"><button type="button" className="direction-high" disabled={mutation.isPending || isStock || !market.available} onClick={() => submit('high')}><TrendingUp size={17}/>High</button><button type="button" className="direction-low" disabled={mutation.isPending || isStock || !market.available} onClick={() => submit('low')}><TrendingDown size={17}/>Low</button></div>
-        {isStock && <p className="practice-disclaimer">Stock prices aren’t connected yet, so stocks can’t be traded. Choose a currency or crypto asset.</p>}
+        <div className="direction-buttons"><button type="button" className="direction-high" disabled={mutation.isPending || !market.available} onClick={() => submit('high')}><TrendingUp size={17}/>High</button><button type="button" className="direction-low" disabled={mutation.isPending || !market.available} onClick={() => submit('low')}><TrendingDown size={17}/>Low</button></div>
         <p className="practice-disclaimer">Your amount is set aside when you send a trade. There is no set trade length. <b>Fintotac declares each trade won or lost; the result is not decided automatically by the market price.</b> A trade declared won adds your amount plus a profit to your balance; Fintotac sets that profit for each trade when it declares the result, so it is not known in advance. Trades are not sent to an exchange. You can lose the whole amount.</p>
       </form>
       <div className="practice-holdings direction-live"><h3>Your trades</h3>

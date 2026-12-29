@@ -48,7 +48,7 @@ function HomePage() {
         <article className="site-card"><BookOpen size={24}/><h3>Learning hub</h3><p>Short guides to candles, timeframes and risk.</p></article>
       </div>
     </section>
-    <section className="site-section"><h2 className="section-title">Markets you can explore</h2><p className="section-lead">Crypto and forex exchange quotes refreshed every 15 seconds. Stock prices are unavailable until a stock-data provider is connected.</p>
+    <section className="site-section"><h2 className="section-title">Markets you can explore</h2><p className="section-lead">Crypto and forex exchange quotes refreshed every 15 seconds.</p>
       <div className="market-strip">{markets.map((m) => <div key={m.symbol} className="site-card market-tile"><div><span className={`coin small ${m.color}`}>{m.glyph}</span><div><b>{m.symbol}</b><span>{m.name}</span></div></div><div><b>${formatQuote(m.price)}</b><span className={`change ${m.change >= 0 ? 'positive' : 'negative'}`}>{m.change >= 0 ? <ArrowUpRight size={13}/> : <ArrowDownRight size={13}/>}{m.available ? `${Math.abs(m.change).toFixed(2)}% today (UTC)` : 'Unavailable'}</span></div></div>)}</div>
     </section>
     <section className="site-section"><h2 className="section-title">Start in three steps</h2>

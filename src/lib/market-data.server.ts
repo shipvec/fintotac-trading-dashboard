@@ -37,7 +37,7 @@ export function parseCandles(raw: unknown): Candle[] {
 }
 export async function loadMarketCandles(symbol: string, period: string) {
   const pair = exchangePairs[symbol];
-  if (!pair) return { candles: [], error: 'Stock charts need a connected stock-data provider.' };
+  if (!pair) return { candles: [], error: 'This market is not supported.' };
   const intervals: Record<string, number> = { '15m': 15, '1H': 60, '4H': 240, '1D': 1440, '1W': 10080 };
   try {
     const result = await kraken(`OHLC?pair=${pair}&interval=${intervals[period] ?? 60}`);

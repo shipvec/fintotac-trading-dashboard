@@ -17,7 +17,6 @@
 - [x] Add interactive position-sizing and risk/reward tools.
 - [x] Turn off sign-up email confirmation and update sign-up messaging; verify live Auth settings.
 - [x] Identify the account still blocked: created before auto-confirm was enabled; add clear sign-up recovery link.
-- [ ] Stock quotes wait on a separate market-data connection (key request declined); show unavailable meanwhile.
 - [x] Dashboard account area: balance, fund account, withdraw, transactions, notifications, P2P vendor list (simulated money; owner adds vendors).
 - [ ] Fund/withdraw and orders through the dashboard screens are not browser-tested: the temporary test member was declined. Rules are covered by unit tests and a database self-check.
 - [ ] P2P vendor list is empty until the owner provides vendors to add.
@@ -49,6 +48,5 @@
 - [x] Admin approval for High/Low trades (owner chose both): admin accepts each trade before it starts, and approves winnings before they are paid. Full flow browser-checked with a temporary test member (request, accept, 1-minute BTC trade won, winnings approved); test data removed. Decline, loss and unchanged-price paths covered by a rolled-back database self-check only.
 - [x] High/Low results declared by the admin (owner's choice): after a trade's time is up the admin declares it won or lost; a win pays amount plus profit at once; the dashboard tells members results are declared by Fintotac.
 - [x] Admin-set win profit for High/Low (owner chose per trade): the admin enters a profit percentage (up to 100%, starting at 80%) when declaring a trade won. Rules checked by tests and a database dry run; Admin screen not clicked through (test sign-in was declined).
-- [ ] Stocks in High/Low trading (owner chose "Add stocks now"): waiting on the owner for a stock price provider key; stocks show as unavailable meanwhile.
 - [x] High/Low without a trade length (owner's choice): a sent trade is settled the moment the admin declares it won or lost, the win profit is added at once, and the dashboard buttons read High and Low.
 - [x] Admin-set High/Low limits and bigger profit (owner's choice): the admin sets the minimum and optional maximum amount per trade on the Admin page (starts at $1, no maximum), and a win profit can be up to 1000%.

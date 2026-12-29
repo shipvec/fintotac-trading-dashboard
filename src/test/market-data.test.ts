@@ -11,6 +11,6 @@ describe('Real market pricing', () => {
  it('keeps live prices when the device clock is wrong', () => { const q = parseTicker(markets[0]!, raw, at); const wrongClock = Date.parse(at) - 3600000; expect(quoteIsFresh(q, feedTime(at, wrongClock, wrongClock + 5000))).toBe(true); expect(quoteIsFresh(q, feedTime(at, wrongClock, wrongClock + 45001))).toBe(false); expect(quoteIsFresh(q, feedTime(at, wrongClock, wrongClock - 9000))).toBe(true); });
  it('uses real OHLC timestamps, not generated candles', () => { expect(parseCandles([[1000,'100','120','90','110','105','12',2]])).toEqual([{time:1000,open:100,high:120,low:90,close:110,volume:12}]); });
  it('does not invent quotes or allow an order when the feed fails', async () => { vi.stubGlobal('fetch', vi.fn().mockRejectedValue(new Error('offline'))); expect(await getOrderQuote('BTC')).toBeNull(); const data = await loadMarketQuotes(); expect(data.markets.every(m => !m.available && m.price === 0)).toBe(true); expect(data.error).toBeTruthy(); });
- it('never trades unsupported stock prices', async () => { expect(await getOrderQuote('AAPL')).toBeNull(); });
+ it('offers only supported crypto and forex markets', async () => { expect(markets.map(m => m.symbol)).toEqual(['BTC','ETH','SOL','BNB','EUR','GBP']); expect(await getOrderQuote('AAPL')).toBeNull(); });
  it('fetches the final practice price independently from the display', async () => { vi.stubGlobal('fetch', vi.fn().mockResolvedValue({ok:true,json:async()=>({error:[],result:{XXBTZUSD:raw}})})); expect((await getOrderQuote('BTC'))?.price).toBe(110); });
 });

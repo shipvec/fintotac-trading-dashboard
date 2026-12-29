@@ -14,7 +14,7 @@ function AboutPage() {
       <div><h2>Why Fintotac exists</h2><p>Trading looks simple until real money is on the line. Charts feel like noise, and one rushed decision can be expensive.</p><p>Fintotac gives you room to get comfortable first: read charts at your own pace, follow the assets you care about, and trade only when you are ready, with money you can afford to lose.</p></div>
       <div className="site-card about-facts">
         <h3>What Fintotac is</h3>
-        <ul><li><Check size={16}/>Exchange charts for crypto and forex; stock data awaits connection</li><li><Check size={16}/>An account you fund through a P2P vendor</li><li><Check size={16}/>A portfolio and order history saved to your account</li></ul>
+        <ul><li><Check size={16}/>Exchange charts for crypto and forex</li><li><Check size={16}/>An account you fund through a P2P vendor</li><li><Check size={16}/>A portfolio and order history saved to your account</li></ul>
         <h3>What it isn’t</h3>
         <ul className="not"><li><X size={16}/>An exchange — orders are filled by Fintotac at the quoted price, not sent to a market</li><li><X size={16}/>Tick-by-tick trading — exchange quotes refresh every 15 seconds</li><li><X size={16}/>Financial advice</li></ul>
       </div>

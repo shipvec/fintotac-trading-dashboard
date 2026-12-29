@@ -5,11 +5,9 @@ export const markets: Market[] = [
   { symbol: 'ETH', name: 'Ethereum', color: 'ethereum', glyph: '◆', category: 'Crypto' },
   { symbol: 'SOL', name: 'Solana', color: 'solana', glyph: '≋', category: 'Crypto' },
   { symbol: 'BNB', name: 'BNB', color: 'bnb', glyph: '⬡', category: 'Crypto' },
-  { symbol: 'AAPL', name: 'Apple', color: 'ethereum', glyph: 'A', category: 'Stocks' },
-  { symbol: 'NVDA', name: 'NVIDIA', color: 'solana', glyph: 'N', category: 'Stocks' },
   { symbol: 'EUR', name: 'Euro / US Dollar', color: 'ethereum', glyph: '€', category: 'Forex' },
   { symbol: 'GBP', name: 'Pound / US Dollar', color: 'bitcoin', glyph: '£', category: 'Forex' },
-].map(m => ({ ...m, price: 0, change: 0, cap: '—', volume: '—', high: 0, low: 0, updatedAt: null, source: m.category === 'Stocks' ? 'Stock data not connected' : 'Kraken', available: false }));
+].map(m => ({ ...m, price: 0, change: 0, cap: '—', volume: '—', high: 0, low: 0, updatedAt: null, source: 'Kraken', available: false }));
 export function formatPrice(value: number) { if (value === 0) return '0.00'; return Number.isFinite(value) && value > 0 ? value.toLocaleString('en-US', { minimumFractionDigits: value < 2 ? 4 : 2, maximumFractionDigits: value < 2 ? 4 : 2 }) : '—'; }
 export type Candle = { time: number; open: number; high: number; low: number; close: number; volume: number };
 export const exchangePairs: Record<string, string> = { BTC: 'XBTUSD', ETH: 'ETHUSD', SOL: 'SOLUSD', BNB: 'BNBUSD', EUR: 'EURUSD', GBP: 'GBPUSD' };
