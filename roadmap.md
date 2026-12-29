@@ -51,3 +51,4 @@
 - [x] Admin-set win profit for High/Low (owner chose per trade): the admin enters a profit percentage (up to 100%, starting at 80%) when declaring a trade won. Rules checked by tests and a database dry run; Admin screen not clicked through (test sign-in was declined).
 - [ ] Stocks in High/Low trading (owner chose "Add stocks now"): waiting on the owner for a stock price provider key; stocks show as unavailable meanwhile.
 - [x] High/Low without a trade length (owner's choice): a sent trade is settled the moment the admin declares it won or lost, the win profit is added at once, and the dashboard buttons read High and Low.
+- [x] Admin-set High/Low limits and bigger profit (owner's choice): the admin sets the minimum and optional maximum amount per trade on the Admin page (starts at $1, no maximum), and a win profit can be up to 1000%.

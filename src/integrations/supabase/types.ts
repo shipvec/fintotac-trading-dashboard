@@ -117,6 +117,31 @@ export type Database = {
         }
         Relationships: []
       }
+      direction_settings: {
+        Row: {
+          id: boolean
+          max_stake: number | null
+          min_stake: number
+          updated_at: string
+          updated_by: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          id?: boolean
+          max_stake?: number | null
+          min_stake?: number
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Update: {
+          id?: boolean
+          max_stake?: number | null
+          min_stake?: number
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Relationships: []
+      }
       direction_trades: {
         Row: {
           approved_by: string | null

@@ -3,7 +3,7 @@ import { useMutation, useQuery, useQueryClient, useSuspenseQuery } from '@tansta
 import { useServerFn } from '@tanstack/react-start';
 import { ChevronDown, Hourglass, Timer, TrendingDown, TrendingUp } from 'lucide-react';
 import { getDirectionTrades, placeDirectionTrade } from '@/lib/direction.functions';
-import { DIRECTION_MAX_STAKE, DIRECTION_MIN_STAKE, validateDirectionStake } from '@/lib/direction';
+import { limitsLabel, validateDirectionStake } from '@/lib/direction';
 import type { Direction, DirectionTrade } from '@/lib/direction';
 import { formatPrice, formatQuote } from '@/lib/markets';
 import type { Market } from '@/lib/markets';
@@ -51,7 +51,8 @@ export function DirectionPanel({ markets, market, selectMarket }: { markets: Mar
     if (!account) return;
     if (isStock) { setError('Stock prices aren’t connected yet. Choose a currency or crypto asset.'); return; }
     if (!market.available) { setError('A fresh market price is unavailable.'); return; }
-    const invalid = validateDirectionStake(amount, account.cash);
+    if (!trades.data) { setError('Your trade limits are still loading. Try again in a moment.'); return; }
+    const invalid = validateDirectionStake(amount, account.cash, trades.data.limits);
     if (invalid) { setError(invalid); return; }
     setError('');
     mutation.mutate({ data: { tradeId: crypto.randomUUID(), symbol: market.symbol, direction, stake: amount } });
@@ -62,8 +63,8 @@ export function DirectionPanel({ markets, market, selectMarket }: { markets: Mar
     {!account ? <p className="account-empty direction-empty">Open your account in the Account section above, fund it, then trade here.</p> : <>
       <div className="practice-grid"><form onSubmit={e => e.preventDefault()}>
         <div className="practice-form-top"><span className="direction-balance">Balance <b data-testid="direction-cash">${formatPrice(account.cash)}</b></span><DropdownMenu><DropdownMenuTrigger asChild><button type="button" className="practice-asset">{market.symbol}/USD<ChevronDown size={14}/></button></DropdownMenuTrigger><DropdownMenuContent>{tradable.map(m => <DropdownMenuItem key={m.symbol} onSelect={() => { selectMarket(m.symbol); setMessage(''); setError(''); }}>{m.name} · {m.symbol}</DropdownMenuItem>)}</DropdownMenuContent></DropdownMenu></div>
-        <label className="quantity-label" htmlFor="direction-stake">Amount to trade<span>${DIRECTION_MIN_STAKE} – ${DIRECTION_MAX_STAKE.toLocaleString('en-US')}</span></label>
-        <div className="quantity-input"><input id="direction-stake" type="number" inputMode="decimal" min={DIRECTION_MIN_STAKE} max={DIRECTION_MAX_STAKE} step="0.01" required value={stake} disabled={mutation.isPending} onChange={e => { setStake(e.target.value); setError(''); setMessage(''); }}/><span>USD</span></div>
+        <label className="quantity-label" htmlFor="direction-stake">Amount to trade<span>{data ? limitsLabel(data.limits) : ''}</span></label>
+        <div className="quantity-input"><input id="direction-stake" type="number" inputMode="decimal" min={data?.limits.min ?? .01} max={data?.limits.max ?? undefined} step="0.01" required value={stake} disabled={mutation.isPending} onChange={e => { setStake(e.target.value); setError(''); setMessage(''); }}/><span>USD</span></div>
         <div className="practice-total"><span>Current price <b>${formatQuote(market.price)}</b></span><span>Profit on a win <b>Set by Fintotac</b></span></div>
         <div className="direction-buttons"><button type="button" className="direction-high" disabled={mutation.isPending || isStock || !market.available} onClick={() => submit('high')}><TrendingUp size={17}/>High</button><button type="button" className="direction-low" disabled={mutation.isPending || isStock || !market.available} onClick={() => submit('low')}><TrendingDown size={17}/>Low</button></div>
         {isStock && <p className="practice-disclaimer">Stock prices aren’t connected yet, so stocks can’t be traded. Choose a currency or crypto asset.</p>}

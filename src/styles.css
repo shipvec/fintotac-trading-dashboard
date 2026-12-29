@@ -616,4 +616,5 @@ html[data-site-intro="active"] .site-main > .page-hero { animation-play-state: p
 @media (max-width: 650px) { .direction-list li { flex-wrap: wrap; } .direction-history strong { margin-left: 0; flex-basis: 100%; } }
 
 .profit-field { display: inline-flex; align-items: center; gap: 6px; font-size: 11px; color: var(--muted-foreground); }
+.limit-form .profit-field input { width: 120px; }
 .profit-field input { width: 76px; padding: 7px 8px; border: 1px solid var(--border); border-radius: 6px; background: var(--background); color: var(--foreground); font-size: 12px; }
