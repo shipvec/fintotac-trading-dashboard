@@ -22,3 +22,9 @@ export function validateDirectionStake(stake: number, cash: number): string | nu
 export function durationLabel(seconds: number): string {
   return seconds % 60 === 0 ? `${seconds / 60} min` : `${seconds}s`;
 }
+// The admin enters the profit for a winning trade as a percentage of the amount traded: above 0, at most 100, to two decimals.
+export const DIRECTION_MAX_PROFIT_PERCENT = 100;
+export function profitRateFromPercent(percent: number): number | null {
+  if (!Number.isFinite(percent) || percent <= 0 || percent > DIRECTION_MAX_PROFIT_PERCENT || Math.abs(percent * 100 - Math.round(percent * 100)) > .0001) return null;
+  return Math.round(percent * 100) / 10000;
+}

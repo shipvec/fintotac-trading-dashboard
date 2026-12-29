@@ -2,7 +2,7 @@ import { createServerFn } from '@tanstack/react-start';
 import { z } from 'zod';
 import { requireSupabaseAuth } from '@/integrations/supabase/auth-middleware';
 import { exchangePairs } from './markets';
-import { DIRECTION_DURATIONS, DIRECTION_MAX_STAKE, DIRECTION_MIN_STAKE } from './direction';
+import { DIRECTION_DURATIONS, DIRECTION_MAX_STAKE, DIRECTION_MIN_STAKE, profitRateFromPercent } from './direction';
 
 export const getDirectionTrades = createServerFn({ method: 'POST' }).middleware([requireSupabaseAuth]).handler(async ({ context }) => {
   const { loadDirectionTrades } = await import('./direction.server');
@@ -49,9 +49,11 @@ export const approveDirectionWin = createServerFn({ method: 'POST' }).middleware
     return approveWin(data.id, context.userId);
   });
 export const declareDirectionResult = createServerFn({ method: 'POST' }).middleware([requireSupabaseAuth])
-  .inputValidator(z.object({ id: z.string().uuid(), won: z.boolean() }))
+  .inputValidator(z.object({ id: z.string().uuid(), won: z.boolean(), profitPercent: z.number().optional() }))
   .handler(async ({ data, context }) => {
     if (!(await isApprover(context))) return { error: 'You are not allowed to do that.' };
+    const rate = data.won ? profitRateFromPercent(data.profitPercent ?? NaN) : null;
+    if (data.won && rate === null) return { error: 'Enter the profit as a percentage above 0 and up to 100.' };
     const { declareResult } = await import('./direction.server');
-    return declareResult(data.id, data.won, context.userId);
+    return declareResult(data.id, data.won, context.userId, rate);
   });

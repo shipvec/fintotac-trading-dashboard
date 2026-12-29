@@ -3,7 +3,7 @@ import { supabaseAdmin } from '@/integrations/supabase/client.server';
 import { findPracticeAccount } from './practice.server';
 import { getOrderQuote } from './market-data.server';
 import { memberNames } from './funding.server';
-import { DIRECTION_PAYOUT_RATE, directionReturn, type Direction, type DirectionStatus, type DirectionTrade } from './direction';
+import { DIRECTION_PAYOUT_RATE, type Direction, type DirectionStatus, type DirectionTrade } from './direction';
 
 const COLUMNS = 'id,symbol,direction,stake,payout_rate,duration_seconds,entry_price,opened_at,expires_at,status,exit_price,payout,payout_approved_at';
 type Row = { id: string; symbol: string; direction: string; stake: number; payout_rate: number; duration_seconds: number; entry_price: number; opened_at: string; expires_at: string; status: string; exit_price: number | null; payout: number; payout_approved_at: string | null };
@@ -45,7 +45,7 @@ export async function loadDirectionReview() {
   return {
     requests: requests.data.map(t => ({ id: t.id, member: names.get(t.practice_account_id) ?? 'Member', symbol: t.symbol, direction: t.direction as Direction, stake: Number(t.stake), durationSeconds: t.duration_seconds, requestedAt: t.opened_at })),
     // Running trades wait here for the admin's result; it can be declared once the trade's time is up.
-    results: running.data.map(t => ({ id: t.id, member: names.get(t.practice_account_id) ?? 'Member', symbol: t.symbol, direction: t.direction as Direction, stake: Number(t.stake), winPays: directionReturn(Number(t.stake), Number(t.payout_rate)), entryPrice: Number(t.entry_price), endsAt: t.expires_at, ended: Date.parse(t.expires_at) <= Date.now() })),
+    results: running.data.map(t => ({ id: t.id, member: names.get(t.practice_account_id) ?? 'Member', symbol: t.symbol, direction: t.direction as Direction, stake: Number(t.stake), entryPrice: Number(t.entry_price), endsAt: t.expires_at, ended: Date.parse(t.expires_at) <= Date.now() })),
     wins: wins.data.map(t => ({ id: t.id, member: names.get(t.practice_account_id) ?? 'Member', symbol: t.symbol, direction: t.direction as Direction, stake: Number(t.stake), entryPrice: Number(t.entry_price), exitPrice: t.exit_price === null ? null : Number(t.exit_price), payout: Number(t.payout), settledAt: t.settled_at ?? '' })),
   };
 }
@@ -70,9 +70,9 @@ export async function approveWin(tradeId: string, adminId: string) {
   if (error) return { error: 'The winnings could not be approved. Please try again.' };
   return { error: data ? null : 'These winnings were already paid.' };
 }
-// The owner's rule: the admin declares each finished trade won or lost. A win pays the stake plus profit straight away.
-export async function declareResult(tradeId: string, won: boolean, adminId: string) {
-  const { data, error } = await supabaseAdmin.rpc('declare_direction_result', { p_trade_id: tradeId, p_admin_id: adminId, p_won: won, p_payout_rate: null as unknown as number });
+// The owner's rule: the admin declares each finished trade won or lost. A win pays the stake plus the profit the admin entered for it, straight away.
+export async function declareResult(tradeId: string, won: boolean, adminId: string, rate: number | null) {
+  const { data, error } = await supabaseAdmin.rpc('declare_direction_result', { p_trade_id: tradeId, p_admin_id: adminId, p_won: won, p_payout_rate: rate as number });
   if (error) return { error: error.message.includes('Trade has not ended') ? 'This trade is still running. Declare the result when its time is up.' : 'The result could not be saved. Please try again.' };
   return { error: data ? null : 'This trade already has a result.' };
 }
