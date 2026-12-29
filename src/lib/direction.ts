@@ -1,7 +1,6 @@
-// High/Low trading rules shared by the dashboard form and the server. The owner chose the payout and trade lengths,
-// and that an admin, not the market price, declares each finished trade won or lost.
+// High/Low trading rules shared by the dashboard form and the server. The owner chose that trades have no length:
+// an admin, not the market price, declares each trade won or lost whenever they handle it.
 export const DIRECTION_PAYOUT_RATE = 0.8;
-export const DIRECTION_DURATIONS = [60, 300, 900] as const;
 export const DIRECTION_MIN_STAKE = 1;
 export const DIRECTION_MAX_STAKE = 1000;
 export const DIRECTION_MAX_OPEN = 10;
@@ -18,9 +17,6 @@ export function validateDirectionStake(stake: number, cash: number): string | nu
   if (stake > DIRECTION_MAX_STAKE) return `The maximum trade is $${DIRECTION_MAX_STAKE.toLocaleString('en-US')}.`;
   if (stake > cash) return 'Not enough balance.';
   return null;
-}
-export function durationLabel(seconds: number): string {
-  return seconds % 60 === 0 ? `${seconds / 60} min` : `${seconds}s`;
 }
 // The admin enters the profit for a winning trade as a percentage of the amount traded: above 0, at most 100, to two decimals.
 export const DIRECTION_MAX_PROFIT_PERCENT = 100;

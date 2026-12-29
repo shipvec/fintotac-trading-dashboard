@@ -50,3 +50,4 @@
 - [x] High/Low results declared by the admin (owner's choice): after a trade's time is up the admin declares it won or lost; a win pays amount plus profit at once; the dashboard tells members results are declared by Fintotac.
 - [x] Admin-set win profit for High/Low (owner chose per trade): the admin enters a profit percentage (up to 100%, starting at 80%) when declaring a trade won. Rules checked by tests and a database dry run; Admin screen not clicked through (test sign-in was declined).
 - [ ] Stocks in High/Low trading (owner chose "Add stocks now"): waiting on the owner for a stock price provider key; stocks show as unavailable meanwhile.
+- [x] High/Low without a trade length (owner's choice): a sent trade is settled the moment the admin declares it won or lost, the win profit is added at once, and the dashboard buttons read High and Low.

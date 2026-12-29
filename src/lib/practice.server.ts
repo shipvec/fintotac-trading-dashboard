@@ -56,7 +56,7 @@ export async function loadPracticeAccount(userId: string) {
   if (directionTrades.error) throw new Error('Your account activity could not be loaded. Try again.');
   // Each High/Low row is one change to the available balance: the stake leaving, a stake coming back, or approved winnings.
   const directionMoves = directionTrades.data.flatMap(d => {
-    const name = `${d.symbol} ${d.direction === 'high' ? 'Higher' : 'Lower'}`;
+    const name = `${d.symbol} ${d.direction === 'high' ? 'High' : 'Low'}`;
     const back = d.status === 'won' ? d.payout_approved_at : d.status === 'refunded' || d.status === 'rejected' ? d.settled_at : null;
     return [
       { id: `${d.id}-stake`, type: 'buy' as 'deposit' | 'withdrawal' | 'buy' | 'sell', detail: `High/Low trade: ${name}`, amount: Number(d.stake), createdAt: d.opened_at },

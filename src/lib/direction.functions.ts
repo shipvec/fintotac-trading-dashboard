@@ -2,7 +2,7 @@ import { createServerFn } from '@tanstack/react-start';
 import { z } from 'zod';
 import { requireSupabaseAuth } from '@/integrations/supabase/auth-middleware';
 import { exchangePairs } from './markets';
-import { DIRECTION_DURATIONS, DIRECTION_MAX_STAKE, DIRECTION_MIN_STAKE, profitRateFromPercent } from './direction';
+import { DIRECTION_MAX_STAKE, DIRECTION_MIN_STAKE, profitRateFromPercent } from './direction';
 
 export const getDirectionTrades = createServerFn({ method: 'POST' }).middleware([requireSupabaseAuth]).handler(async ({ context }) => {
   const { loadDirectionTrades } = await import('./direction.server');
@@ -13,7 +13,6 @@ export const placeDirectionTrade = createServerFn({ method: 'POST' })
   .inputValidator(z.object({
     tradeId: z.string().uuid(), symbol: z.string().max(10), direction: z.enum(['high', 'low']),
     stake: z.number().min(DIRECTION_MIN_STAKE).max(DIRECTION_MAX_STAKE).refine(n => Math.abs(n * 100 - Math.round(n * 100)) < .0001, 'Use dollars and cents.'),
-    duration: z.number().refine(n => (DIRECTION_DURATIONS as readonly number[]).includes(n), 'Choose a listed trade length.'),
   }))
   .handler(async ({ data, context }) => {
     if (!exchangePairs[data.symbol]) return { error: 'This asset has no live price yet, so it can’t be traded.' };
@@ -30,16 +29,16 @@ async function isApprover(context: { supabase: { rpc: (fn: 'has_role', args: { _
   return !error && data === true;
 }
 export const getDirectionReview = createServerFn({ method: 'POST' }).middleware([requireSupabaseAuth]).handler(async ({ context }) => {
-  if (!(await isApprover(context))) return { allowed: false as const, requests: [], results: [], wins: [] };
+  if (!(await isApprover(context))) return { allowed: false as const, results: [], wins: [] };
   const { loadDirectionReview } = await import('./direction.server');
   return { allowed: true as const, ...(await loadDirectionReview()) };
 });
 export const decideDirectionRequest = createServerFn({ method: 'POST' }).middleware([requireSupabaseAuth])
-  .inputValidator(z.object({ id: z.string().uuid(), accept: z.boolean() }))
+  .inputValidator(z.object({ id: z.string().uuid() }))
   .handler(async ({ data, context }) => {
     if (!(await isApprover(context))) return { error: 'You are not allowed to do that.' };
-    const { decideTradeRequest } = await import('./direction.server');
-    return decideTradeRequest(data.id, data.accept, context.userId);
+    const { declineTradeRequest } = await import('./direction.server');
+    return declineTradeRequest(data.id);
   });
 export const approveDirectionWin = createServerFn({ method: 'POST' }).middleware([requireSupabaseAuth])
   .inputValidator(z.object({ id: z.string().uuid() }))
