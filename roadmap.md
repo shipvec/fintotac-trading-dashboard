@@ -55,3 +55,4 @@
 - [x] Admin sets the minimum and maximum deposit amount on the Admin page (starts at $10 – $50,000).
 - [x] High/Low trades run for a member-chosen time (1, 5 or 15 minutes), close, then wait for the admin's result.
 - [x] Crypto deposits (BTC, ETH, USDT): member submits the amount, it waits in the transaction history, admin confirms it. ETH network label awaits the owner's answer (using Ethereum meanwhile).
+- [x] Remove the Admin link from the dashboard profile menu; the admin page and its actions remain restricted to admins.
