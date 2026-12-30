@@ -10,6 +10,8 @@
 - [x] Replace sample prices across Home, dashboard, watchlist and practice trading with current exchange quotes.
 - [x] Replace generated candles and fabricated metrics; show data source, freshness and failures.
 - [x] Robinhood-style chart redesign: line view is the default; home, dashboard, hover, candlestick switching and phone layout browser-checked.
+- [x] Fund account dialog redesigned around the owner's crypto-card reference: BTC, ETH and USDT addresses, copy buttons, amount shortcuts and a clear inactive-wallet notice; P2P funding moved to a separate members-only page.
+- [x] Replace the custom market chart with TradingView; Kraken quotes remain, chart symbols and sources are labeled, and desktop/phone rendering is browser-checked.
 - [ ] Connect Robinhood live crypto quotes: owner approved Robinhood quotes with Kraken history; waiting on read-only API credentials (secure form declined).
 - [x] Test pricing safeguards and verify Home automatic price refresh in the running website.
 - [x] Expand Home with beginner education, trading approaches, risk guidance and FAQs.
