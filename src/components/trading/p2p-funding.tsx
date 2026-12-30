@@ -35,7 +35,7 @@ export function P2pFundingPage() {
   const vendor = vendors.find(item => item.id === vendorId) ?? vendors[0] ?? null;
   const submit = () => {
     const value = Number(amount);
-    const invalid = validateFundingAmount(value);
+    const invalid = validateFundingAmount(value, account?.fundingLimits);
     if (invalid) { setError(invalid); return; }
     if (!vendor) { setError('Choose a vendor.'); return; }
     if (value < vendor.minAmount || value > vendor.maxAmount) { setError(`This vendor handles $${formatPrice(vendor.minAmount)} to $${formatPrice(vendor.maxAmount)}.`); return; }
@@ -56,7 +56,7 @@ export function P2pFundingPage() {
             {vendors.length === 0 ? <option value="">No vendors listed</option> : vendors.map(item => <option key={item.id} value={item.id}>{item.name} · {item.paymentMethods}</option>)}
           </select>
           {vendor && <p className="transfer-hint">Pay {vendor.name} directly ({vendor.contact}), then enter the amount and reference of your payment.</p>}
-          <label htmlFor="p2p-amount">Amount (USD)</label><div className="quantity-input"><input id="p2p-amount" type="number" inputMode="decimal" min="0.01" step="0.01" placeholder="0.00" required value={amount} disabled={p2pMutation.isPending} onChange={e => { setAmount(e.target.value); setError(''); }}/><span>USD</span></div>
+          <label htmlFor="p2p-amount">Amount (USD)</label><p className="transfer-hint" data-testid="funding-limits">Deposits from ${formatPrice(account.fundingLimits.min)} to ${formatPrice(account.fundingLimits.max)}; each vendor also has its own range.</p><div className="quantity-input"><input id="p2p-amount" type="number" inputMode="decimal" min="0.01" step="0.01" placeholder="0.00" required value={amount} disabled={p2pMutation.isPending} onChange={e => { setAmount(e.target.value); setError(''); }}/><span>USD</span></div>
           <label htmlFor="p2p-reference">Payment reference</label><input id="p2p-reference" className="transfer-text" maxLength={200} required value={reference} disabled={p2pMutation.isPending} onChange={e => { setReference(e.target.value); setError(''); }}/>
           {error && <p className="practice-feedback negative" role="alert">{error}</p>}
           <button className="practice-submit" disabled={p2pMutation.isPending || !vendor}>{p2pMutation.isPending ? 'Working…' : 'Send funding request'}</button>

@@ -695,3 +695,7 @@ html[data-site-intro="active"] .site-main > .page-hero { animation-play-state: p
   .home-hero-chart .tradingview-chart { height: 320px; }
   .tradingview-shell .chart-footer { font-size: 8px; }
 }
+
+/* High/Low trade time choices */
+.direction-times{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:0 0 12px}
+.direction-times button{white-space:nowrap}

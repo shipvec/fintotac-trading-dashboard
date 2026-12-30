@@ -2,7 +2,7 @@ import { createServerFn } from '@tanstack/react-start';
 import { z } from 'zod';
 import { requireSupabaseAuth } from '@/integrations/supabase/auth-middleware';
 import { exchangePairs } from './markets';
-import { DIRECTION_LIMIT_CEILING, DIRECTION_MAX_PROFIT_PERCENT, profitRateFromPercent, validateDirectionLimits } from './direction';
+import { DIRECTION_LIMIT_CEILING, DIRECTION_MAX_PROFIT_PERCENT, isDirectionDuration, profitRateFromPercent, validateDirectionLimits } from './direction';
 
 export const getDirectionTrades = createServerFn({ method: 'POST' }).middleware([requireSupabaseAuth]).handler(async ({ context }) => {
   const { loadDirectionTrades } = await import('./direction.server');
@@ -11,7 +11,7 @@ export const getDirectionTrades = createServerFn({ method: 'POST' }).middleware(
 export const placeDirectionTrade = createServerFn({ method: 'POST' })
   .middleware([requireSupabaseAuth])
   .inputValidator(z.object({
-    tradeId: z.string().uuid(), symbol: z.string().max(10), direction: z.enum(['high', 'low']),
+    tradeId: z.string().uuid(), symbol: z.string().max(10), direction: z.enum(['high', 'low']), duration: z.number().refine(isDirectionDuration, 'Choose a trade time.'),
     stake: z.number().min(.01).max(DIRECTION_LIMIT_CEILING).refine(n => Math.abs(n * 100 - Math.round(n * 100)) < .0001, 'Use dollars and cents.'),
   }))
   .handler(async ({ data, context }) => {
@@ -29,7 +29,7 @@ async function isApprover(context: { supabase: { rpc: (fn: 'has_role', args: { _
   return !error && data === true;
 }
 export const getDirectionReview = createServerFn({ method: 'POST' }).middleware([requireSupabaseAuth]).handler(async ({ context }) => {
-  if (!(await isApprover(context))) return { allowed: false as const, results: [], wins: [], limits: null };
+  if (!(await isApprover(context))) return { allowed: false as const, results: [], wins: [], limits: null, serverNow: '' };
   const { loadDirectionReview } = await import('./direction.server');
   return { allowed: true as const, ...(await loadDirectionReview()) };
 });

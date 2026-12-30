@@ -1,8 +1,9 @@
 import { supabaseAdmin } from '@/integrations/supabase/client.server';
-import { findPracticeAccount } from './practice.server';
+import { findPracticeAccount, loadFundingLimits } from './practice.server';
 import { createStripeClient, getStripeErrorMessage } from './stripe.server';
 import type { StripeEnv } from './stripe.server';
-import { sessionPaysRequest } from './funding';
+import { fundingLimitsLabel, MAX_PENDING_DEPOSITS, sessionPaysRequest, validateFundingAmount } from './funding';
+import type { CryptoCoin } from './funding';
 import { WITHDRAWAL_BLOCKED } from './verification';
 import { signVendorPictures } from './vendor-pictures.server';
 import { vendorPictureBelongsTo } from './vendor-pictures';
@@ -87,14 +88,30 @@ export async function expireCheckoutSession(session: Record<string, unknown>) {
 export async function requestP2pFunding(userId: string, input: { vendorId: string; amount: number; reference: string }) {
   const account = await findPracticeAccount(userId);
   if (!account) return { error: 'Open your account before funding it.' };
+  const limits = await loadFundingLimits();
+  if (validateFundingAmount(input.amount, limits)) return { error: `Deposits must be between ${fundingLimitsLabel(limits)}.` };
   const vendor = await supabaseAdmin.from('p2p_vendors').select('id,min_amount,max_amount').eq('id', input.vendorId).eq('is_active', true).maybeSingle();
   if (vendor.error || !vendor.data) return { error: 'That vendor is no longer available. Choose another.' };
   if (input.amount < Number(vendor.data.min_amount) || input.amount > Number(vendor.data.max_amount)) return { error: 'The amount is outside this vendor’s limits.' };
-  const pending = await supabaseAdmin.from('funding_requests').select('id', { count: 'exact', head: true }).eq('practice_account_id', account.id).eq('method', 'p2p').eq('status', 'pending');
-  if ((pending.count ?? 0) >= 3) return { error: 'You already have three funding requests waiting for confirmation.' };
+  const pending = await supabaseAdmin.from('funding_requests').select('id', { count: 'exact', head: true }).eq('practice_account_id', account.id).in('method', ['p2p', 'crypto']).eq('status', 'pending');
+  if ((pending.count ?? 0) >= MAX_PENDING_DEPOSITS) return { error: 'You already have three deposits waiting for confirmation.' };
   const { error } = await supabaseAdmin.from('funding_requests').insert({ practice_account_id: account.id, method: 'p2p', amount: input.amount, vendor_id: input.vendorId, reference: input.reference });
   if (error) return { error: 'The funding request could not be sent. Please try again.' };
   await supabaseAdmin.from('account_notifications').insert({ practice_account_id: account.id, title: 'Funding request sent', body: `Your $${input.amount.toFixed(2)} payment is waiting for confirmation. Your balance changes once it is confirmed.` });
+  return { error: null };
+}
+
+// A crypto deposit is only a request: the balance changes when an admin confirms the payment arrived.
+export async function requestCryptoFunding(userId: string, input: { coin: CryptoCoin; amount: number; transactionId: string }) {
+  const account = await findPracticeAccount(userId);
+  if (!account) return { error: 'Open your account before funding it.' };
+  const limits = await loadFundingLimits();
+  if (validateFundingAmount(input.amount, limits)) return { error: `Deposits must be between ${fundingLimitsLabel(limits)}.` };
+  const pending = await supabaseAdmin.from('funding_requests').select('id', { count: 'exact', head: true }).eq('practice_account_id', account.id).in('method', ['p2p', 'crypto']).eq('status', 'pending');
+  if ((pending.count ?? 0) >= MAX_PENDING_DEPOSITS) return { error: 'You already have three deposits waiting for confirmation.' };
+  const { error } = await supabaseAdmin.from('funding_requests').insert({ practice_account_id: account.id, method: 'crypto', amount: input.amount, reference: input.transactionId ? `${input.coin} · ${input.transactionId}` : input.coin });
+  if (error) return { error: 'The deposit could not be submitted. Please try again.' };
+  await supabaseAdmin.from('account_notifications').insert({ practice_account_id: account.id, title: 'Deposit submitted', body: `Your $${input.amount.toFixed(2)} ${input.coin} deposit is waiting for confirmation. Your balance changes once it is confirmed.` });
   return { error: null };
 }
 
@@ -117,8 +134,9 @@ export async function memberNames(accountIds: string[]) {
   return names;
 }
 export async function loadReviewQueue() {
-  const [funding, withdrawals, vendors] = await Promise.all([
-    supabaseAdmin.from('funding_requests').select('id,practice_account_id,amount,reference,vendor_id,created_at').eq('method', 'p2p').eq('status', 'pending').order('created_at').order('id').limit(100),
+  const [fundingLimits, funding, withdrawals, vendors] = await Promise.all([
+    loadFundingLimits(),
+    supabaseAdmin.from('funding_requests').select('id,practice_account_id,amount,reference,vendor_id,method,created_at').in('method', ['p2p', 'crypto']).eq('status', 'pending').order('created_at').order('id').limit(100),
     supabaseAdmin.from('withdrawal_requests').select('id,practice_account_id,amount,payout_details,created_at').eq('status', 'pending').order('created_at').order('id').limit(100),
     supabaseAdmin.from('p2p_vendors').select('id,name,payment_methods,min_amount,max_amount,contact,is_active,picture_path').order('name').order('id').limit(200),
   ]);
@@ -126,14 +144,15 @@ export async function loadReviewQueue() {
   const picturedVendors = await signVendorPictures(vendors.data);
   const names = await memberNames([...new Set([...funding.data, ...withdrawals.data].map(r => r.practice_account_id))]);
   return {
-    funding: funding.data.map(f => ({ id: f.id, member: names.get(f.practice_account_id) ?? 'Member', amount: Number(f.amount), reference: f.reference ?? '', vendor: vendors.data.find(v => v.id === f.vendor_id)?.name ?? 'Unknown vendor', createdAt: f.created_at })),
+    fundingLimits,
+    funding: funding.data.map(f => ({ id: f.id, member: names.get(f.practice_account_id) ?? 'Member', amount: Number(f.amount), reference: f.reference ?? '', vendor: f.method === 'crypto' ? 'Crypto deposit' : vendors.data.find(v => v.id === f.vendor_id)?.name ?? 'Unknown vendor', createdAt: f.created_at })),
     withdrawals: withdrawals.data.map(w => ({ id: w.id, member: names.get(w.practice_account_id) ?? 'Member', amount: Number(w.amount), details: w.payout_details, createdAt: w.created_at })),
     vendors: picturedVendors.map(v => ({ id: v.id, name: v.name, paymentMethods: v.payment_methods, minAmount: Number(v.min_amount), maxAmount: Number(v.max_amount), contact: v.contact, active: v.is_active, pictureUrl: v.pictureUrl })),
   };
 }
 export async function reviewFunding(id: string, approve: boolean) {
   const row = await supabaseAdmin.from('funding_requests').select('method').eq('id', id).maybeSingle();
-  if (!row.data || row.data.method !== 'p2p') return { error: 'That request no longer exists.' };
+  if (!row.data || (row.data.method !== 'p2p' && row.data.method !== 'crypto')) return { error: 'That request no longer exists.' };
   const { data, error } = approve ? await supabaseAdmin.rpc('complete_funding', { p_request_id: id }) : await supabaseAdmin.rpc('close_funding', { p_request_id: id, p_status: 'rejected' });
   if (error) return { error: 'The request could not be updated. Please try again.' };
   return { error: data ? null : 'That request was already handled.' };
@@ -147,6 +166,10 @@ export async function addVendor(userId: string, v: { name: string; paymentMethod
   if (v.picturePath && !vendorPictureBelongsTo(v.picturePath, userId)) return { error: 'The picture does not belong to your admin uploads. Choose it again.' };
   const { error } = await supabaseAdmin.from('p2p_vendors').insert({ name: v.name, payment_methods: v.paymentMethods, min_amount: v.minAmount, max_amount: v.maxAmount, contact: v.contact, picture_path: v.picturePath });
   return { error: error ? 'The vendor could not be saved. Check the details and try again.' : null };
+}
+export async function saveFundingLimits(min: number, max: number, adminId: string) {
+  const { error } = await supabaseAdmin.from('funding_settings').update({ min_amount: min, max_amount: max, updated_by: adminId, updated_at: new Date().toISOString() }).eq('id', true);
+  return { error: error ? 'The limits could not be saved. Please try again.' : null };
 }
 export async function setVendorActive(id: string, active: boolean) {
   const { error } = await supabaseAdmin.from('p2p_vendors').update({ is_active: active }).eq('id', id);

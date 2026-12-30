@@ -127,6 +127,20 @@
       "when": 1798560260499,
       "tag": "0017_high_low_admin_limits",
       "breakpoints": true
+    },
+    {
+      "idx": 18,
+      "version": "7",
+      "when": 1798634224160,
+      "tag": "0018_funding_limits_and_trade_times",
+      "breakpoints": true
+    },
+    {
+      "idx": 19,
+      "version": "7",
+      "when": 1798634374408,
+      "tag": "0019_crypto_deposits_and_anytime_results",
+      "breakpoints": true
     }
   ]
 }

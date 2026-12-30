@@ -1,5 +1,5 @@
-// High/Low trading rules shared by the dashboard form and the server. The owner chose that trades have no length:
-// an admin, not the market price, declares each trade won or lost whenever they handle it.
+// High/Low trading rules shared by the dashboard form and the server. The owner chose that the member picks how long a trade runs;
+// an admin, not the market price, declares it won or lost at any moment, before or after that time ends.
 export const DIRECTION_PAYOUT_RATE = 0.8;
 // The admin sets the smallest and (optionally) largest amount per trade on the Admin page; max null means no maximum.
 export type DirectionLimits = { min: number; max: number | null };
@@ -16,6 +16,22 @@ export function validateDirectionLimits(min: number, max: number | null): string
   return null;
 }
 export const DIRECTION_MAX_OPEN = 10;
+// Trade lengths a member can pick, in seconds (owner chose 1, 5 and 15 minutes).
+export const DIRECTION_DURATIONS = [60, 300, 900] as const;
+export const DEFAULT_DIRECTION_DURATION = 60;
+export const isDirectionDuration = (seconds: number) => (DIRECTION_DURATIONS as readonly number[]).includes(seconds);
+export function durationLabel(seconds: number): string {
+  const minutes = Math.round(seconds / 60);
+  return minutes === 1 ? '1 minute' : `${minutes} minutes`;
+}
+// Whole seconds until a trade closes, on the server's clock: serverNow is the server time the device received at its own receivedAt,
+// so a device clock that is wrong does not change the countdown.
+export function secondsLeft(expiresAt: string, serverNow: string, receivedAt: number, now: number): number {
+  return Math.max(0, Math.ceil((Date.parse(expiresAt) - (Date.parse(serverNow) + (now - receivedAt))) / 1000));
+}
+export function countdownLabel(seconds: number): string {
+  return `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}`;
+}
 export type Direction = 'high' | 'low';
 export type DirectionStatus = 'pending' | 'open' | 'won' | 'lost' | 'refunded' | 'rejected';
 export type DirectionTrade = { id: string; symbol: string; direction: Direction; stake: number; payoutRate: number; durationSeconds: number; entryPrice: number; openedAt: string; expiresAt: string; status: DirectionStatus; exitPrice: number | null; payout: number; approved: boolean };

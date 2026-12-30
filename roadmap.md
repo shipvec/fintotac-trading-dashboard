@@ -52,3 +52,6 @@
 - [x] Admin-set win profit for High/Low (owner chose per trade): the admin enters a profit percentage (up to 100%, starting at 80%) when declaring a trade won. Rules checked by tests and a database dry run; Admin screen not clicked through (test sign-in was declined).
 - [x] High/Low without a trade length (owner's choice): a sent trade is settled the moment the admin declares it won or lost, the win profit is added at once, and the dashboard buttons read High and Low.
 - [x] Admin-set High/Low limits and bigger profit (owner's choice): the admin sets the minimum and optional maximum amount per trade on the Admin page (starts at $1, no maximum), and a win profit can be up to 1000%.
+- [x] Admin sets the minimum and maximum deposit amount on the Admin page (starts at $10 – $50,000).
+- [x] High/Low trades run for a member-chosen time (1, 5 or 15 minutes), close, then wait for the admin's result.
+- [x] Crypto deposits (BTC, ETH, USDT): member submits the amount, it waits in the transaction history, admin confirms it. ETH network label awaits the owner's answer (using Ethereum meanwhile).

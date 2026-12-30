@@ -37,13 +37,13 @@ export async function loadPracticeAccount(userId: string) {
   ]);
   if (holdings.error || orders.error) throw new Error('Your portfolio could not be loaded. Try again.');
   const [pendingFunding, pendingWithdrawals] = await Promise.all([
-    supabaseAdmin.from('funding_requests').select('id,amount,created_at').eq('practice_account_id', account.id).eq('method', 'p2p').eq('status', 'pending').order('created_at', { ascending: false }).limit(10),
+    supabaseAdmin.from('funding_requests').select('id,amount,method,created_at').eq('practice_account_id', account.id).in('method', ['p2p', 'crypto']).eq('status', 'pending').order('created_at', { ascending: false }).limit(10),
     supabaseAdmin.from('withdrawal_requests').select('id,amount,created_at').eq('practice_account_id', account.id).eq('status', 'pending').order('created_at', { ascending: false }).limit(10),
   ]);
   if (pendingFunding.error || pendingWithdrawals.error) throw new Error('Your account activity could not be loaded. Try again.');
   const pending = [
-    ...pendingFunding.data.map(f => ({ id: f.id, kind: 'funding' as 'funding' | 'withdrawal', amount: Number(f.amount), createdAt: f.created_at })),
-    ...pendingWithdrawals.data.map(w => ({ id: w.id, kind: 'withdrawal' as 'funding' | 'withdrawal', amount: Number(w.amount), createdAt: w.created_at })),
+    ...pendingFunding.data.map(f => ({ id: f.id, kind: 'funding' as 'funding' | 'withdrawal', method: f.method, amount: Number(f.amount), createdAt: f.created_at })),
+    ...pendingWithdrawals.data.map(w => ({ id: w.id, kind: 'withdrawal' as 'funding' | 'withdrawal', method: '', amount: Number(w.amount), createdAt: w.created_at })),
   ].sort((a, b) => b.createdAt.localeCompare(a.createdAt));
   const [transfers, recentOrders, notifications, unread] = await Promise.all([
     supabaseAdmin.from('practice_transfers').select('id,kind,amount,detail,created_at').eq('practice_account_id', account.id).order('created_at', { ascending: false }).order('id').limit(20),
@@ -68,7 +68,7 @@ export async function loadPracticeAccount(userId: string) {
     ...recentOrders.data.map(o => ({ id: o.id, type: o.side as 'deposit' | 'withdrawal' | 'buy' | 'sell', detail: `${o.side === 'buy' ? 'Bought' : 'Sold'} ${Number(o.quantity)} ${o.symbol}`, amount: Number(o.total), createdAt: o.created_at })),
     ...directionMoves,
   ].sort((a, b) => b.createdAt.localeCompare(a.createdAt)).slice(0, 20);
-  return { cash: Number(account.cash), holdings: holdings.data.map(h => ({ symbol: h.symbol, quantity: Number(h.quantity) })), orders: orders.data.map(o => ({ ...o, quantity: Number(o.quantity), price: Number(o.price), total: Number(o.total) })), transactions, pending, notifications: notifications.data.map(n => ({ id: n.id, title: n.title, body: n.body, unread: n.read_at === null, createdAt: n.created_at })), unreadNotifications: unread.count ?? 0 };
+  return { fundingLimits: await loadFundingLimits(), cash: Number(account.cash), holdings: holdings.data.map(h => ({ symbol: h.symbol, quantity: Number(h.quantity) })), orders: orders.data.map(o => ({ ...o, quantity: Number(o.quantity), price: Number(o.price), total: Number(o.total) })), transactions, pending, notifications: notifications.data.map(n => ({ id: n.id, title: n.title, body: n.body, unread: n.read_at === null, createdAt: n.created_at })), unreadNotifications: unread.count ?? 0 };
 }
 export async function markNotificationsRead(userId: string) {
   const account = await findPracticeAccount(userId);
@@ -100,4 +100,10 @@ export async function loadVerification(userId: string) {
   const { data, error } = await supabaseAdmin.from('member_verifications').select('status').eq('user_id', userId).maybeSingle();
   if (error) throw new Error('Your verification status could not be loaded. Try again.');
   return { status: toVerificationStatus(data?.status) };
+}
+// The admin-set smallest and largest amount for one deposit.
+export async function loadFundingLimits() {
+  const { data, error } = await supabaseAdmin.from('funding_settings').select('min_amount,max_amount').eq('id', true).single();
+  if (error) throw new Error('The funding limits could not be loaded. Try again.');
+  return { min: Number(data.min_amount), max: Number(data.max_amount) };
 }
