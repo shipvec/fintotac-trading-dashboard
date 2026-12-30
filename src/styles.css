@@ -618,3 +618,80 @@ html[data-site-intro="active"] .site-main > .page-hero { animation-play-state: p
 .profit-field { display: inline-flex; align-items: center; gap: 6px; font-size: 11px; color: var(--muted-foreground); }
 .limit-form .profit-field input { width: 120px; }
 .profit-field input { width: 76px; padding: 7px 8px; border: 1px solid var(--border); border-radius: 6px; background: var(--background); color: var(--foreground); font-size: 12px; }
+
+/* Screenshot-inspired funding method cards and the separate P2P funding page */
+:root { --usdt: oklch(.72 .14 165); }
+.coin.usdt { color: var(--usdt); background: color-mix(in oklab, var(--usdt) 12%, transparent); }
+.funding-dialog { width: min(780px, calc(100vw - 32px)); max-width: 780px; }
+.wallet-funding { display: grid; gap: 22px; margin-top: 18px; }
+.funding-method-grid { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 12px; }
+.funding-method-card { min-width: 0; padding: 14px; border: 1px solid var(--border); border-radius: 12px; background: var(--background); }
+.funding-method-card.selected { border-color: var(--primary); box-shadow: 0 0 0 1px var(--primary); background: color-mix(in oklab, var(--primary) 6%, var(--background)); }
+.funding-method-choice { display: grid; grid-template-columns: auto minmax(0,1fr); align-items: start; gap: 10px; width: 100%; padding: 0; text-align: left; }
+.funding-method-choice>span:last-child { display: flex; flex-direction: column; gap: 5px; min-width: 0; }
+.funding-method-choice b { font-size: 13px; font-weight: 600; }
+.funding-method-choice small { color: var(--muted-foreground); font-size: 10px; line-height: 1.5; }
+.funding-network { display: block; margin-top: 8px; color: var(--muted-foreground); font-size: 9px; }
+.funding-address { display: grid; grid-template-columns: minmax(0,1fr) auto; align-items: center; gap: 8px; margin-top: 12px; }
+.funding-address code { min-width: 0; color: var(--foreground); font-size: 10px; line-height: 1.6; overflow-wrap: anywhere; word-break: break-all; user-select: text; }
+.funding-address .account-secondary { padding: 7px 9px; font-size: 10px; }
+.funding-copy-error { margin-top: 8px; color: var(--negative); font-size: 10px; line-height: 1.5; }
+.funding-limits { display: flex; justify-content: space-between; gap: 10px; margin-top: 14px; font-size: 10px; font-weight: 500; }
+.funding-amount-section { display: grid; gap: 10px; }
+.funding-amount-section h3 { font-size: 16px; font-weight: 600; }
+.funding-amount-section label { color: var(--muted-foreground); font-size: 11px; }
+.funding-amount-input { display: flex; align-items: center; gap: 8px; padding: 12px; border: 1px solid var(--border); border-radius: 7px; background: var(--background); }
+.funding-amount-input>span { color: var(--muted-foreground); }
+.funding-amount-input input { width: 100%; min-width: 0; border: 0; outline: 0; background: none; color: var(--foreground); font-size: 16px; }
+.funding-quick-amounts { display: flex; flex-wrap: wrap; gap: 8px; }
+.funding-quick-amounts button { padding: 7px 12px; border: 1px solid var(--border); border-radius: 6px; color: var(--muted-foreground); font-size: 11px; }
+.funding-quick-amounts button:hover, .funding-quick-amounts button.selected { border-color: var(--primary); color: var(--foreground); background: var(--accent); }
+.funding-inactive { padding: 12px; border: 1px solid var(--border); border-radius: 8px; background: var(--secondary); color: var(--muted-foreground); font-size: 11px; line-height: 1.7; }
+.funding-submit { min-height: 44px; }
+.funding-submit:disabled { opacity: .55; cursor: not-allowed; }
+.funding-p2p-link { display: grid; grid-template-columns: auto minmax(0,1fr) auto; align-items: center; gap: 12px; padding-top: 18px; border-top: 1px solid var(--border); }
+.funding-p2p-link>svg { color: var(--purple); }
+.funding-p2p-link b { font-size: 12px; }
+.funding-p2p-link p { margin-top: 4px; color: var(--muted-foreground); font-size: 10px; line-height: 1.6; }
+.account-p2p-link>.account-secondary { margin-top: 8px; }
+.p2p-page { max-width: 1100px; }
+.p2p-account-strip { display: flex; align-items: center; justify-content: space-between; gap: 18px; margin: 18px 0; padding: 20px; }
+.p2p-account-strip>div { display: grid; gap: 6px; min-width: 0; }
+.p2p-account-strip span, .p2p-account-strip p { color: var(--muted-foreground); font-size: 11px; }
+.p2p-account-strip strong { font-size: 26px; font-weight: 600; }
+.p2p-grid { display: grid; grid-template-columns: minmax(0,.9fr) minmax(0,1.1fr); gap: 18px; align-items: start; }
+.p2p-grid>.panel { padding: 22px; }
+.p2p-grid h2 { display: flex; align-items: center; gap: 8px; font-size: 15px; font-weight: 550; }
+.p2p-grid h2 svg { color: var(--purple); }
+.p2p-grid .panel-subtitle { padding: 6px 0 0; line-height: 1.6; }
+.p2p-request-panel .transfer-form { margin-top: 18px; }
+.p2p-vendor-list { margin-top: 16px; }
+.p2p-vendor-list li { align-items: flex-start; margin-bottom: 10px; padding: 14px; border: 1px solid var(--border); border-radius: 10px; }
+.p2p-vendor-list li.selected { border-color: var(--primary); background: color-mix(in oklab, var(--primary) 5%, var(--card)); }
+.p2p-vendor-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; }
+.tradingview-shell { padding: 14px 16px 0; }
+.tradingview-chart { width: 100%; height: 390px; min-width: 0; }
+.tradingview-widget-container, .tradingview-widget-container__widget { width: 100%; height: 100%; }
+.tradingview-widget-container iframe { display: block; }
+.tradingview-shell .chart-footer { border-top: 1px solid var(--border); font-size: 9px; }
+.tradingview-error { padding: 12px 0; color: var(--negative); font-size: 11px; }
+.home-hero-chart .tradingview-chart { height: 350px; }
+.expanded-chart .tradingview-chart { height: min(65dvh,620px); }
+@media(max-width:800px) {
+  .funding-method-grid, .p2p-grid { grid-template-columns: minmax(0,1fr); }
+  .funding-p2p-link { grid-template-columns: auto minmax(0,1fr); }
+  .funding-p2p-link>a { grid-column: 1 / -1; justify-content: center; }
+}
+@media(max-width:650px) {
+  .funding-dialog { padding: 20px 16px; }
+  .funding-limits { font-size: 9px; }
+  .funding-quick-amounts button { flex: 1; min-height: 44px; }
+  .p2p-account-strip { align-items: flex-start; flex-direction: column; }
+  .p2p-grid>.panel { padding: 16px; }
+  .p2p-vendor-list li { display: grid; grid-template-columns: minmax(0,1fr); }
+  .p2p-vendor-actions { justify-content: flex-start; }
+  .tradingview-shell { padding: 13px 11px 0; }
+  .tradingview-chart { height: 330px; }
+  .home-hero-chart .tradingview-chart { height: 320px; }
+  .tradingview-shell .chart-footer { font-size: 8px; }
+}

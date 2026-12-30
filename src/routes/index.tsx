@@ -7,14 +7,14 @@ import { TradingEducation } from '@/components/site/trading-education';
 import { SiteShell } from '@/components/site/site-shell';
 import { MarketChart } from '@/components/trading/market-chart';
 import { formatPrice, formatQuote } from '@/lib/markets';
-import { marketQuotesQuery, marketCandlesQuery } from '@/lib/market-data';
+import { marketQuotesQuery } from '@/lib/market-data';
 import { useMarketFeed, MarketFeedStatus } from '@/components/trading/market-feed-status';
 import { useAuthUser } from '@/hooks/use-auth';
 import { socialImageMeta } from '@/lib/brand';
 
 export const Route = createFileRoute('/')({
   head: () => ({ meta: [{ title: 'Fintotac — Your edge in the markets' }, { name: 'description', content: 'Explore exchange market charts, learn trading fundamentals and risk management, and trade from a funded account.' }, { property: 'og:title', content: 'Fintotac — Your edge in the markets' }, { property: 'og:description', content: 'Explore interactive market charts, learn trading fundamentals and trade from a funded account.' }, { property: 'og:type', content: 'website' }, { name: 'twitter:card', content: 'summary_large_image' }, ...socialImageMeta] }),
-  loader: async ({ context }) => { await Promise.all([context.queryClient.ensureQueryData(marketQuotesQuery), context.queryClient.ensureQueryData(marketCandlesQuery('BTC', '1H')), context.queryClient.ensureQueryData(marketNewsQuery)]); },
+  loader: async ({ context }) => { await Promise.all([context.queryClient.ensureQueryData(marketQuotesQuery), context.queryClient.ensureQueryData(marketNewsQuery)]); },
   errorComponent: ({ reset }) => <div className="empty-state"><p>The page couldn’t load.</p><button onClick={reset}>Try again</button></div>,
   notFoundComponent: () => <p>Page not found</p>,
   component: HomePage,
@@ -42,7 +42,7 @@ function HomePage() {
     </section>
     <section className="site-section"><h2 className="section-title">Everything you need to find your feet</h2><p className="section-lead">One dashboard for watching markets and building confidence.</p>
       <div className="feature-grid">
-        <article className="site-card"><CandlestickChart size={24}/><h3>Interactive charts</h3><p>Candlesticks or lines, five timeframes, zoom and drag.</p></article>
+        <article className="site-card"><CandlestickChart size={24}/><h3>Interactive charts</h3><p>TradingView charts with line and candlestick views and five timeframes.</p></article>
         <article className="site-card"><Wallet size={24}/><h3>Trading</h3><p>Fund your account, then buy and sell. Your portfolio is saved to your account.</p></article>
         <article className="site-card"><Star size={24}/><h3>Watchlist</h3><p>Keep the assets you follow one click away.</p></article>
         <article className="site-card"><BookOpen size={24}/><h3>Learning hub</h3><p>Short guides to candles, timeframes and risk.</p></article>

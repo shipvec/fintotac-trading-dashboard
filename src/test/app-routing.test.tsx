@@ -19,6 +19,12 @@ describe("App routing", () => {
     expect(ids.at(-1)).toBe("/_authenticated/dashboard");
   });
 
+  it("keeps P2P funding inside the members-only area", () => {
+    const ids = router.matchRoutes("/p2p-funding").map((m) => m.routeId as string);
+    expect(ids).toContain("/_authenticated");
+    expect(ids.at(-1)).toBe("/_authenticated/p2p-funding");
+  });
+
   it("keeps home, about, contact, login and sign up open to everyone", () => {
     for (const path of ["/", "/about", "/contact", "/login", "/signup"]) {
       const ids = router.matchRoutes(path).map((m) => m.routeId as string);

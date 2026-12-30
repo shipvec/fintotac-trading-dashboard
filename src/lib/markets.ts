@@ -18,3 +18,8 @@ export function formatQuote(value: number) { return value > 0 ? formatPrice(valu
 // Quote age is counted on the device's own clock from the moment it received the quote, then applied to the server's timestamp,
 // so a device clock that is set wrong never hides live prices.
 export function feedTime(updatedAt: string, receivedAt: number, now: number) { return Date.parse(updatedAt) + Math.max(0, now - receivedAt); }
+
+const tradingViewSymbols: Record<string, string> = { BTC: 'KRAKEN:BTCUSD', ETH: 'KRAKEN:ETHUSD', SOL: 'KRAKEN:SOLUSD', BNB: 'BINANCE:BNBUSDT', EUR: 'FX:EURUSD', GBP: 'FX:GBPUSD' };
+const tradingViewIntervals: Record<string, string> = { '15m': '15', '1H': '60', '4H': '240', '1D': 'D', '1W': 'W' };
+export function tradingViewSymbol(symbol: string) { return tradingViewSymbols[symbol] ?? null; }
+export function tradingViewInterval(period: string) { return tradingViewIntervals[period] ?? '60'; }
