@@ -18,7 +18,7 @@ export const verificationQuery = queryOptions({ queryKey: ['verification'], quer
 const when = (iso: string) => new Date(iso).toLocaleString('en-US', { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' });
 
 export function PaymentTestModeBanner() {
-  if (!CARD_FUNDING_ENABLED) return <div className="payment-banner missing" role="note">{CARD_FUNDING_DISABLED_MESSAGE} P2P funding remains available.</div>;
+  if (!CARD_FUNDING_ENABLED) return <div className="payment-banner missing" role="note"></div>;
   const state = paymentsTokenState();
   if (state === 'live') return null;
   return <div className={`payment-banner ${state}`} role="note">{state === 'missing' ? 'Card funding is not switched on for this version of the site yet.' : <>Card payments here are in test mode: no real money is taken. <a href="https://docs.lovable.dev/features/payments#test-and-live-environments" target="_blank" rel="noopener noreferrer">Read more</a></>}</div>;
